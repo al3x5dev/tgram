@@ -8,8 +8,8 @@ if (file_exists('vendor/autoload.php')) {
 }
 
 // Config
-if (file_exists('config.php')) {
-    $cfg = require 'config.php';
+if (file_exists('storage/config.php')) {
+    Config::init(xConfig());
 }
 
 use Mk4U\TGram\Bot;
@@ -27,10 +27,6 @@ use Mk4U\TGram\Commands\MiddlewareCommand;
 use Mk4U\TGram\Commands\PollCommand;
 use Mk4U\TGram\Commands\RegisterCommand;
 use Symfony\Component\Console\Application;
-
-if (!empty($cfg)) {
-    Config::init($cfg);
-}
 
 $app = new Application(Bot::NAME, 'v' . Bot::VERSION);
 

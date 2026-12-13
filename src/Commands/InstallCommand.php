@@ -59,11 +59,11 @@ final class InstallCommand extends Command
         // Crear archivos de configuración
         try {
             // Generar el contenido del archivo de configuración
-            $output->writeln('<info>Creating config file...</info>');
-            $this->generateConfigData($token, $secret ?? null, $admins, $debug);
-
             $output->writeln('<info>Creating directories...</info>');
             $this->createDirectories();
+            
+            $output->writeln('<info>Creating config files...</info>');
+            $this->generateConfigData($token, $secret ?? null, $admins, $debug);
 
             $output->writeln('<info>Loading bot configuration...</info>');
             self::load(self::configFile());
@@ -161,20 +161,55 @@ final class InstallCommand extends Command
         );
     }
 
+    private function generateDotEnv(?string $token, ?string $secret, ?string $admins, string $debug): void
+    {
+        $file = <<<DOTENV
+        BOT_TOKEN=$token
+        BOT_SECRET=$secret
+        BOT_MANAGERS=$admins
+        BOT_DEBUG=$debug
+        DOTENV;
+
+        writeContentToFile(self::envFile(), $file);
+    }
+
     /**
      * Archivo de configuracion a generar
      */
     private function generateConfigData(?string $token, ?string $secret, ?string $admins, string $debug): void
     {
-        $newSecret = !empty($secret) ? "\n    'secret' => '$secret'," : '';
+        $this->generateDotEnv($token, $secret, $admins, $debug);
+        $mySecret = !empty($secret)
+            ? "'secret' => Env::get('BOT_SECRET', null),"
+            : "//secret' => Env::get('BOT_SECRET', null),";
+
         $file = <<<PHP
             <?php
 
+            use Mk4U\Cache\CacheFactory;
+            use Mk4U\Http\Client;
+            use Mk4U\TGram\Env;
+
             return [
-                'token' => '$token',$newSecret
-                'admins' => [$admins],
-                'debug' => $debug,
-                'abs_path' => __DIR__,
+                // your bot token (required)
+                'token' => Env::get('BOT_TOKEN', ''),
+                // webhook secret token (optional but recommended)
+                $mySecret
+                // list of bot admin id's
+                'admins' => array_map('intval', array_filter(explode(',', (string) Env::get('BOT_MANAGERS', '')))),
+                // http client to use (By default \Mk4U\Http\Client is used)
+                'http_client' => new Client(),
+                // cache handling library used (default is mk4u/cache)
+                'cache' => CacheFactory::create('file', [
+                    'dir' => 'storage/cache',
+                    'ttl' => 600
+                ]),
+                // default message parse mode: HTML, MarkdownV2 (default is 'HTML')
+                'parse_mode' => 'HTML',
+                // activate dev environment (default is false)
+                'debug' => filter_var(Env::get('BOT_DEBUG', false), FILTER_VALIDATE_BOOL),
+                // sets the base path of the library
+                'abs_path' => dirname(__DIR__),
             ];
             PHP;
 

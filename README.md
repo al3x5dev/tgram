@@ -40,21 +40,40 @@ composer require mk4u/tgram
 
 ## Quick start
 
-1. Create `config.php` with your bot token:
+1. Copy `.env.example` to `.env` and set your values:
+
+```env
+BOT_TOKEN=your-bot-token
+BOT_SECRET=your-secret-token
+BOT_MANAGERS=123456789,985632147
+BOT_DEBUG=false
+```
+
+2. Create `storage/config.php` that reads it (or just run `php vendor/bin/tgram install` and answer the prompts):
 
 ```php
+<?php
+
+use Mk4U\TGram\Env;
+
 return [
-    'token'      => '110201543:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw',
-    'secret'     => 'your_secret_token_here',
-    'admins'     => [123456789, 985632147],
+    // your bot token (required)
+    'token'      => Env::get('BOT_TOKEN', ''),
+    // webhook secret token (optional but recommended)
+    'secret'     => Env::get('BOT_SECRET', null),
+    // list of bot admin id's
+    'admins'     => array_map('intval', array_filter(explode(',', (string) Env::get('BOT_MANAGERS', '')))),
     'parse_mode' => 'HTML',
-    'abs_path'   => __DIR__,
+    // activate dev environment (default is false)
+    'debug'      => filter_var(Env::get('BOT_DEBUG', false), FILTER_VALIDATE_BOOL),
+    // sets the base path of the project
+    'abs_path'   => dirname(__DIR__),
 ];
 ```
 
-> `secret` is stored in plain text. TGram sends `md5(secret)` to Telegram when you run `hook:set` and validates the webhook header with the same hash. See [webhook security](docs/install.md#webhook-security).
+> Secrets live in `.env`, never in `storage/config.php`. `Env::load()` parses `.env` before the config file is required, so `Env::get()` always has the values at hand. TGram sends `md5(secret)` to Telegram when you run `hook:set` and validates the webhook header with the same hash. See [webhook security](docs/install.md#webhook-security).
 
-2. Create your entry point (`index.php`):
+3. Create your entry point (`index.php`):
 
 ```php
 require_once 'vendor/autoload.php';
@@ -65,7 +84,7 @@ $bot = new Bot();
 $bot->run();
 ```
 
-3. Define a command in `bot/Commands/Start.php`:
+4. Define a command in `bot/Commands/Start.php`:
 
 ```php
 namespace Bot\Commands;
@@ -88,13 +107,13 @@ class Start extends Commands
 }
 ```
 
-4. Register your commands:
+5. Register your commands:
 
 ```bash
 php vendor/bin/tgram register
 ```
 
-5. Choose how your bot receives updates:
+6. Choose how your bot receives updates:
 
    - **Webhook** (recommended for production — requires a public HTTPS URL):
 

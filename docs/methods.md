@@ -184,7 +184,7 @@ $photo = new InputFile([
 ]);
 ```
 
-`base()` resolves paths using `abs_path` from `config.php`.
+`base()` resolves paths using `abs_path` from `storage/config.php`.
 
 > [!NOTE]
 > In file methods the file is the **first argument** and `chat_id` is a named argument, e.g. `sendPhoto(InputFile|string $photo, ..., int|string|null $chat_id = null, ...)`. `sendMediaGroup`, `sendPaidMedia` and `setChatPhoto` are exceptions: they take `chat_id` first.
