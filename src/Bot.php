@@ -18,7 +18,7 @@ class Bot
 {
     public const NAME = 'TGram';
 
-    public const VERSION = '0.2.1';
+    public const VERSION = '1.0.0';
 
     public ?Update $update = null;
 
