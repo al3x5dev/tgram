@@ -59,19 +59,23 @@ final class HookSetCommand extends Command
             throw new \InvalidArgumentException("The URL you provided is not valid. Please check and try again.");
         }
 
-        $data = $this->setWebhook(
-            $url,
-            drop_pending_updates:true,
-            secret_token:Config::secretToken()
-            );
         try {
-            if (!$data) {
-                throw new \Exception("Error: the webhook could not be configured");
-            }
-            $this->style->success('Webhook was set');
-            return Command::SUCCESS;
+            $data = $this->setWebhook(
+                $url,
+                drop_pending_updates: true,
+                secret_token: Config::secretToken()
+            );
         } catch (\Throwable $th) {
-            throw new \ErrorException($th->getMessage());
+            $this->style->error('Could not reach api.telegram.org: ' . $th->getMessage());
+            return Command::FAILURE;
         }
+
+        if (!$data) {
+            $this->style->error('Error: the webhook could not be configured.');
+            return Command::FAILURE;
+        }
+
+        $this->style->success('Webhook was set');
+        return Command::SUCCESS;
     }
 }

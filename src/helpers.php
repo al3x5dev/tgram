@@ -102,21 +102,28 @@ if (!function_exists('xConfig')) {
      */
     function xConfig(): array
     {
-        /*$filename = function (int $level = 1): string {
-            return dirname(__DIR__, $level) . 'storage/config.php';
-        };*/
+        $config = getcwd() . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'config.php';
 
-        $config = getcwd(). DIRECTORY_SEPARATOR. 'storage/config.php';
-        //};
-
-        //$config = file_exists($filename()) ? $filename() : $filename(4);
-
-        $env = getcwd() . DIRECTORY_SEPARATOR . '.env';
-        if (!file_exists($env)) {
-            throw new BotException("Error processing env file");
+        if (!is_file($config)) {
+            throw new BotException(
+                "Configuration not found: $config" . PHP_EOL .
+                "Run 'php vendor/bin/tgram install' to create it."
+            );
         }
-        Env::load($env);
-        return require $config;
+
+        // .env es opcional: si las variables ya estan en el entorno real, no hace falta
+        $env = getcwd() . DIRECTORY_SEPARATOR . '.env';
+        if (is_file($env)) {
+            Env::load($env);
+        }
+
+        $cfg = require $config;
+
+        if (!is_array($cfg)) {
+            throw new BotException("Invalid configuration: $config must return an array.");
+        }
+
+        return $cfg;
     }
 }
 

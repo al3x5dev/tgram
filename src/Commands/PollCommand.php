@@ -43,9 +43,8 @@ final class PollCommand extends Command
     {
         $this->prepare($input, $output);
 
-        // Elimina el webhook
-        $delete = $this->getApplication()->find('hook:delete');
-        $delete->run(new ArrayInput(['command' => 'hook:delete']), new NullOutput());
+        // Elimina el webhook (si falla, el polling sigue: se reintenta abajo)
+        $this->tryDeleteWebhook();
 
 
         //Leer y validar el intervalo
@@ -76,6 +75,11 @@ final class PollCommand extends Command
             try {
                 $updates = $bot->getUpdates($offset, timeout: $interval);
             } catch (\Throwable $th) {
+
+                // 409 = el webhook sigue vivo: reintenta borrarlo con red restablecida
+                if (str_contains($th->getMessage(), '409') || stripos($th->getMessage(), 'conflict') !== false) {
+                    $this->tryDeleteWebhook();
+                }
 
                 $wait = ($th instanceof BotException && $th->retryAfter > 0)
                     ? $th->retryAfter
@@ -125,6 +129,22 @@ final class PollCommand extends Command
             if ($interval === 0 && empty($updates)) {
                 sleep(1);
             }
+        }
+    }
+
+    /**
+     * Intenta borrar el webhook sin dejar que un fallo de red detenga el polling
+     */
+    private function tryDeleteWebhook(): void
+    {
+        try {
+            $delete = $this->getApplication()->find('hook:delete');
+            $delete->run(new ArrayInput(['command' => 'hook:delete']), new NullOutput());
+        } catch (\Throwable $e) {
+            $this->output->writeln(sprintf(
+                '<comment>WARNING:</comment> webhook could not be deleted: %s — polling will continue',
+                $e->getMessage()
+            ));
         }
     }
 

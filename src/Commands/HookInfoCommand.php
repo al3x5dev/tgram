@@ -40,9 +40,11 @@ final class HookInfoCommand extends Command
 
         try {
             $data = $this->getWebhookInfo();
-            return $this->displayInfo($data->getProperties());
         } catch (\Throwable $th) {
-            throw new \ErrorException($th->getMessage());
+            $this->style->error('Could not reach api.telegram.org: ' . $th->getMessage());
+            return Command::FAILURE;
         }
+
+        return $this->displayInfo($data->getProperties());
     }
 }

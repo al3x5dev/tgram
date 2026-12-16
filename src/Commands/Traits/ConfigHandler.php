@@ -24,12 +24,8 @@ trait ConfigHandler
      */
     public static function configFile(): string
     {
-        $storageDir = getcwd() . DIRECTORY_SEPARATOR .'storage/';
-        if (is_dir($storageDir)) {
-            return $storageDir.'config.php';
-        }
-        throw new BotException(sprintf('Directory "%s" was not created', $storageDir));
-        
+        $storageDir = getcwd() . DIRECTORY_SEPARATOR . 'storage/';
+        return $storageDir . 'config.php';
     }
 
     /**
@@ -43,12 +39,12 @@ trait ConfigHandler
     /**
      * Retorna ubicacion del archivos middlewares
      */
-    public static function mwFile(?string $path=null): string
+    public static function mwFile(?string $path = null): string
     {
-        if(empty($path)){
+        if (empty($path)) {
             return getcwd() . DIRECTORY_SEPARATOR . 'bot/middleware.php';
         }
-        return getcwd().DIRECTORY_SEPARATOR . "bot/$path";
+        return getcwd() . DIRECTORY_SEPARATOR . "bot/$path";
     }
 
     /**

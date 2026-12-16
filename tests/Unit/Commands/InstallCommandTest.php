@@ -60,7 +60,7 @@ final class InstallCommandTest extends TestCase
 
         $this->assertStringNotContainsString('MiSecreto123', $config);
         $this->assertStringContainsString("Env::get('BOT_SECRET', null)", $config);
-        $this->assertStringContainsString('BOT_SECRET=MiSecreto123', $env);
+        $this->assertStringContainsString('BOT_SECRET="MiSecreto123"', $env);
     }
 
     public function testOmitsSecretWhenNotProvided(): void
@@ -75,8 +75,8 @@ final class InstallCommandTest extends TestCase
         $this->generate(null);
         $env = file_get_contents($this->tempDir . DIRECTORY_SEPARATOR . '.env');
 
-        $this->assertStringContainsString('BOT_MANAGERS=123456789', $env);
-        $this->assertStringContainsString('BOT_DEBUG=false', $env);
+        $this->assertStringContainsString('BOT_MANAGERS="123456789"', $env);
+        $this->assertStringContainsString('BOT_DEBUG="false"', $env);
     }
 
     public function testGeneratedConfigIsLoadable(): void

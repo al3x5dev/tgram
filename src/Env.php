@@ -22,7 +22,9 @@ final class Env
      **/
     public static function get(?string $key, mixed $default = null): mixed
     {
-        return $_ENV[$key] ?? $default;
+        if (isset($_ENV[$key])) return $_ENV[$key];
+        $real = getenv($key);
+        return $real === false ? $default : $real;
     }
 
     /**
@@ -33,6 +35,7 @@ final class Env
         if (!is_file($file)) {
             throw new BotException('The .env file could not be found.');
         }
+
 
         $content = file_get_contents($file);
         if ($content === false) {
@@ -68,7 +71,9 @@ final class Env
                 $value = substr($value, 1, -1);
             }
 
-            self::set($key, $value);
+            if (!isset($_ENV[$key]) && getenv($key) === false) {
+                self::set($key, $value);
+            }
         }
     }
 }

@@ -163,14 +163,43 @@ final class InstallCommand extends Command
 
     private function generateDotEnv(?string $token, ?string $secret, ?string $admins, string $debug): void
     {
-        $file = <<<DOTENV
-        BOT_TOKEN=$token
-        BOT_SECRET=$secret
-        BOT_MANAGERS=$admins
-        BOT_DEBUG=$debug
-        DOTENV;
+        $file = self::envFile();
+        $values = [
+            'BOT_TOKEN'    => $token,
+            'BOT_SECRET'   => $secret,
+            'BOT_MANAGERS' => $admins,
+            'BOT_DEBUG'    => $debug,
+        ];
 
-        writeContentToFile(self::envFile(), $file);
+        // Merge: conserva todo lo demas del .env (APP_KEY, DB_*, comentarios...)
+        // y sólo reemplaza/agrega las claves BOT_*
+        $lines = is_file($file)
+            ? preg_split('/\R/', file_get_contents($file) ?: '')
+            : [];
+
+        $out  = [];
+        $done = [];
+        foreach ($lines as $line) {
+            $key = null;
+            if (preg_match('/^\s*(?:export\s+)?([A-Za-z_]\w*)\s*=/', $line, $m)) {
+                $key = $m[1];
+            }
+
+            if ($key !== null && array_key_exists($key, $values) && !isset($done[$key])) {
+                $out[]   = sprintf('%s="%s"', $key, $values[$key]);
+                $done[$key] = true;
+            } else {
+                $out[] = $line;
+            }
+        }
+
+        foreach ($values as $key => $value) {
+            if (!isset($done[$key])) {
+                $out[] = sprintf('%s="%s"', $key, $value);
+            }
+        }
+
+        writeContentToFile($file, implode(PHP_EOL, $out));
     }
 
     /**

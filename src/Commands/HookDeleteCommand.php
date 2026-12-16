@@ -37,16 +37,19 @@ final class HookDeleteCommand extends Command
         //Revisar si config.php existe
         $this->runInstall();
 
-        $data = $this->deleteWebhook(drop_pending_updates:true);
         try {
-            if (!$data) {
-                throw new \Exception("Error: the webhook was not removed.");
-                
-            }
-            $this->style->success('Webhook was deleted');
-            return Command::SUCCESS;
+            $data = $this->deleteWebhook(drop_pending_updates: true);
         } catch (\Throwable $th) {
-            throw new \ErrorException($th->getMessage());
+            $this->style->error('Could not reach api.telegram.org: ' . $th->getMessage());
+            return Command::FAILURE;
         }
+
+        if (!$data) {
+            $this->style->error('Error: the webhook was not removed.');
+            return Command::FAILURE;
+        }
+
+        $this->style->success('Webhook was deleted');
+        return Command::SUCCESS;
     }
 }
