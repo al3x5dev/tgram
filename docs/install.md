@@ -19,6 +19,11 @@ After installing **TGram**, you will need to create a configuration for your bot
 - **`.env`** (project root) — secrets and environment values.
 - **`storage/config.php`** — the config array; it reads from `.env` via `Env::get()`, so it never contains secrets.
 
+> [!NOTE]
+> Values already present in the real environment (Docker, CI, systemd) take
+> precedence and are never overwritten by `.env`. If all `BOT_*` variables are
+> exported by the environment, the `.env` file itself becomes optional.
+
 You have two options for creating them:
 
 ### 1. Manual Method

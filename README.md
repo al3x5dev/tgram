@@ -71,7 +71,7 @@ return [
 ];
 ```
 
-> Secrets live in `.env`, never in `storage/config.php`. `Env::load()` parses `.env` before the config file is required, so `Env::get()` always has the values at hand. TGram sends `md5(secret)` to Telegram when you run `hook:set` and validates the webhook header with the same hash. See [webhook security](docs/install.md#webhook-security).
+> Secrets live in `.env`, never in `storage/config.php`. `Env::load()` parses `.env` before the config file is required, so `Env::get()` always has the values at hand. If a variable already exists in the real environment (Docker, CI, systemd), it wins and `.env` will not overwrite it — which also means the `.env` file is optional when the `BOT_*` values are exported by the environment. TGram sends `md5(secret)` to Telegram when you run `hook:set` and validates the webhook header with the same hash. See [webhook security](docs/install.md#webhook-security).
 
 3. Create your entry point (`index.php`):
 

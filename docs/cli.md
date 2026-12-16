@@ -227,7 +227,10 @@ php vendor/bin/tgram poll 5
 > [!IMPORTANT]
 > Upon startup, `poll` automatically calls `hook:delete`, so there's no need to manually delete
 > the webhook. This avoids the `409 Conflict` error you would get from
-> Telegram when calling `getUpdates` while a webhook is still active.
+> Telegram when calling `getUpdates` while a webhook is still active. If that
+> deletion fails (e.g. a network blip), `poll` prints a warning and keeps
+> polling; should Telegram still answer `409 Conflict`, the webhook is deleted
+> again automatically on the next cycle.
 
 **Behavior**
 
@@ -235,6 +238,8 @@ php vendor/bin/tgram poll 5
 
 - **Rate limiting (429).** If Telegram responds with `429 Too Many Requests`,
 the bot reads the `retry_after` value from the response and waits exactly that many seconds before trying again (instead of overloading the API). Any other API error logs a warning and retries the operation after the configured interval.
+
+- **Webhook recovery (409).** If `getUpdates` fails with `409 Conflict` because a webhook is still active, `poll` retries the `hook:delete` automatically and then continues.
 
 - **Update confirmation.** Each update is confirmed (its offset advances) only after it has been successfully processed. If a handler throws an exception, the error is logged, the update is not committed, and it will be retried in the next cycle.
 
