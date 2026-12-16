@@ -5,6 +5,8 @@ use Mk4U\TGram\Attributes\Command;
 use Mk4U\TGram\Core\Actions\Callbacks;
 use Mk4U\TGram\Core\Actions\Commands;
 use Mk4U\TGram\Config;
+use Mk4U\TGram\Env;
+use Mk4U\TGram\Exceptions\BotException;
 
 if (!function_exists('writeContentToFile')) {
     /**
@@ -100,11 +102,21 @@ if (!function_exists('xConfig')) {
      */
     function xConfig(): array
     {
-        $filename = function (int $level = 1): string {
-            return dirname(__DIR__, $level) . '/config.php';
-        };
+        /*$filename = function (int $level = 1): string {
+            return dirname(__DIR__, $level) . 'storage/config.php';
+        };*/
 
-        return require file_exists($filename()) ? $filename() : $filename(4);
+        $config = getcwd(). DIRECTORY_SEPARATOR. 'storage/config.php';
+        //};
+
+        //$config = file_exists($filename()) ? $filename() : $filename(4);
+
+        $env = getcwd() . DIRECTORY_SEPARATOR . '.env';
+        if (!file_exists($env)) {
+            throw new BotException("Error processing env file");
+        }
+        Env::load($env);
+        return require $config;
     }
 }
 

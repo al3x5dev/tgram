@@ -16,7 +16,7 @@ The following describes the commands available in the **TGram** command line:
 
 | Command | Description |
 |---------|-------------|
-| [`install`](#1-install) | Generate `config.php` and the project structure |
+| [`install`](#1-install) | Generate `storage/config.php` and the project structure |
 | [`register`](#2-register) | Register commands and callbacks |
 | [`hook:about`](#31-hookabout) | Get information about the bot |
 | [`hook:info`](#32-hookinfo) | Get information about the bot webhook |
@@ -32,7 +32,7 @@ The following describes the commands available in the **TGram** command line:
 
 ### 1. `install`
 
-**Description**: Automatically generates the configuration file `config.php` and all other necessary files and directories.
+**Description**: Automatically generates `.env`, the configuration file `storage/config.php` and all other necessary files and directories.
 
 ```bash
 php vendor/bin/tgram install
@@ -44,13 +44,13 @@ The installation process will prompt you for:
 
 1. **Bot Token** - Your Telegram bot token from @BotFather
 2. **Secret Token** - Optional (recommended) - A secure token for webhook verification
-   - Stored in `config.php` as plain text; TGram sends its MD5 hash to Telegram
+   - Stored in `.env` as plain text; TGram sends its MD5 hash to Telegram
    - Telegram echoes that hash in the `X-Telegram-Bot-Api-Secret-Token` header
 3. **Admin IDs** - Comma-separated list of Telegram user IDs with admin privileges
 4. **Debug Mode** - Whether to enable development mode
 
 > [!NOTE]
-> If `config.php` does not exist, running any of the `hook:*` commands (`hook:set`, `hook:info`, `hook:about`, `hook:delete`) automatically triggers the `install` command first.
+> If `storage/config.php` does not exist, running any of the `hook:*` commands (`hook:set`, `hook:info`, `hook:about`, `hook:delete`) automatically triggers the `install` command first.
 
 
 ### 2. `register`
@@ -110,7 +110,7 @@ php vendor/bin/tgram hook:set
 > The URL of your webhook must be accessible from the Internet and use `HTTPS`.
 
 > [!IMPORTANT]
-> When setting the webhook, TGram sends `md5(secret)` in the `secret_token` parameter (if `secret` is configured in `config.php`). Telegram echoes that hash in the `X-Telegram-Bot-Api-Secret-Token` header with every request, and TGram validates it against the same hash. After changing `secret`, run `hook:set` again so Telegram stores the new hash.
+> When setting the webhook, TGram sends `md5(secret)` in the `secret_token` parameter (if `BOT_SECRET` is configured in `.env`). Telegram echoes that hash in the `X-Telegram-Bot-Api-Secret-Token` header with every request, and TGram validates it against the same hash. After changing the secret, run `hook:set` again so Telegram stores the new hash.
 
 
 #### 3.4. `hook:delete`

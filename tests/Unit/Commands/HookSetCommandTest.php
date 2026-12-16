@@ -24,7 +24,7 @@ final class HookSetCommandTest extends TestCase
         $this->tempDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'tgram_hook_' . bin2hex(random_bytes(6));
         mkdir($this->tempDir, 0777, true);
         mkdir($this->tempDir . DIRECTORY_SEPARATOR . 'storage/cache', 0777, true);
-        file_put_contents($this->tempDir . DIRECTORY_SEPARATOR . 'config.php', "<?php\nreturn [];\n");
+        file_put_contents($this->tempDir . DIRECTORY_SEPARATOR . 'storage/config.php', "<?php\nreturn [];\n");
         chdir($this->tempDir);
 
         $this->http = new RecordingHttpClient();
@@ -39,7 +39,7 @@ final class HookSetCommandTest extends TestCase
     protected function tearDown(): void
     {
         chdir($this->originalCwd);
-        @unlink($this->tempDir . DIRECTORY_SEPARATOR . 'config.php');
+        @unlink($this->tempDir . DIRECTORY_SEPARATOR . 'storage/config.php');
         @rmdir($this->tempDir . DIRECTORY_SEPARATOR . 'storage/cache');
         @rmdir($this->tempDir . DIRECTORY_SEPARATOR . 'storage');
         @rmdir($this->tempDir);

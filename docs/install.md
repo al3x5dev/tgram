@@ -14,40 +14,59 @@ composer require mk4u/tgram
 
 ## Configuration
 
-After installing **TGram**, you will need to create a configuration file for your bot. This file will contain the information needed to connect your bot to the Telegram API. You have two options for creating this configuration file:
+After installing **TGram**, you will need to create a configuration for your bot. The configuration is split in two files:
+
+- **`.env`** (project root) — secrets and environment values.
+- **`storage/config.php`** — the config array; it reads from `.env` via `Env::get()`, so it never contains secrets.
+
+You have two options for creating them:
 
 ### 1. Manual Method
 
-You can create the configuration file manually by following these steps:
+You can create the configuration manually by following these steps:
 
-1. Create a file named `config.php` in the root of your project.
-2. Open the file and add the following basic configuration, see [config.example.php](https://github.com/al3x5dev/tgram/blob/main/config.example.php):
+1. Copy the example environment file and set your values:
 
-```php
-return [
-    // your bot token (required)
-    'token' => '110201543:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw',
-    // webhook secret token (optional but recommended)
-    // Store it here in plain text: TGram sends its MD5 hash to Telegram
-    // and validates the X-Telegram-Bot-Api-Secret-Token header with that hash
-    'secret' => 'your_secret_token_here',
-    // list of bot admin id's
-    'admins' => [123456789, 985632147],
-    // http client to use (By default \Mk4U\Http\Client is used)
-    'http_client' => new \Mk4U\Http\Client(),
-    // cache handling library used (default is mk4u/cache)
-    'cache' => \Mk4U\Cache\CacheFactory::create('file', ['dir' => 'storage/cache', 'ttl' => 300]),
-    // default message parse mode: HTML, MarkdownV2 (default is 'HTML')
-    'parse_mode' => 'HTML',
-    // activate dev environment (default is false)
-    'debug' => true,
-    // sets the base path of the library
-    'abs_path' => __DIR__,
-];
-```
+   ```bash
+   cp .env.example .env
+   ```
+
+   ```env
+   BOT_TOKEN=your-bot-token
+   BOT_SECRET=your_secret_token_here
+   BOT_MANAGERS=123456789,985632147
+   BOT_DEBUG=true
+   ```
+
+2. Create the file `storage/config.php`:
+
+   ```php
+   <?php
+
+   use Mk4U\TGram\Env;
+
+   return [
+       // your bot token (required)
+       'token' => Env::get('BOT_TOKEN', ''),
+       // webhook secret token (optional but recommended)
+       'secret' => Env::get('BOT_SECRET', null),
+       // list of bot admin id's
+       'admins' => array_map('intval', array_filter(explode(',', (string) Env::get('BOT_MANAGERS', '')))),
+       // http client to use (By default \Mk4U\Http\Client is used)
+       'http_client' => new \Mk4U\Http\Client(),
+       // cache handling library used (default is mk4u/cache)
+       'cache' => \Mk4U\Cache\CacheFactory::create('file', ['dir' => 'storage/cache', 'ttl' => 300]),
+       // default message parse mode: HTML, MarkdownV2 (default is 'HTML')
+       'parse_mode' => 'HTML',
+       // activate dev environment (default is false)
+       'debug' => filter_var(Env::get('BOT_DEBUG', false), FILTER_VALIDATE_BOOL),
+       // sets the base path of the project
+       'abs_path' => dirname(__DIR__),
+   ];
+   ```
 
 > [!NOTE]
-> `secret` is stored as plain text in `config.php`. When `hook:set` registers the webhook, TGram sends `md5(secret)` as `secret_token`; Telegram echoes that hash in the `X-Telegram-Bot-Api-Secret-Token` header and TGram validates it against the same hash.
+> TGram loads `.env` with `Env::load()` right before requiring `storage/config.php`, so `Env::get()` has the values available when the config array is built. When `hook:set` registers the webhook, TGram sends `md5(secret)` as `secret_token`; Telegram echoes that hash in the `X-Telegram-Bot-Api-Secret-Token` header and TGram validates it against the same hash.
 
 > [!IMPORTANT]
 > Use this method only to modify or add some necessary configuration parameters.
@@ -66,10 +85,10 @@ php vendor/bin/tgram install
 This command will guide you through the installation and initial configuration process. Be sure to follow the instructions that will appear in the console to complete the configuration.
 
 > [!NOTE]
-> If `config.php` does not exist, running any `hook:*` command automatically triggers the `install` command before performing its own task.
+> If `storage/config.php` does not exist, running any `hook:*` command automatically triggers the `install` command before performing its own task.
 
 > [!NOTE]
-> The secret you enter is saved to `config.php` exactly as typed. TGram only hashes it (`md5`) when the webhook is registered.
+> The secret you enter is saved to `.env` exactly as typed. TGram only hashes it (`md5`) when the webhook is registered.
 
 
 ### Obtain the API Key
@@ -78,7 +97,7 @@ Regardless of the method you choose, you will need to get the API Key of your bo
 
 - Open Telegram and search for the bot [@BotFather](https://t.me/BotFather).
 - Start a conversation with BotFather and use the `/newbot` command to create a new bot.
-- Follow the instructions and at the end you will receive an API token. Copy this token and paste it in the `token` field of your config.php file or in the console when prompted.
+- Follow the instructions and at the end you will receive an API token. Copy this token and paste it in the `BOT_TOKEN` field of your `.env` file or in the console when prompted.
 
 
 ### Configure the Webhook
@@ -96,7 +115,7 @@ If you don't pass a URL, the command will prompt you to enter one. Make sure tha
 
 #### Webhook Security
 
-TGram compares the `X-Telegram-Bot-Api-Secret-Token` header with `md5(secret)` on every incoming request. If you configured a `secret` in `config.php`, the bot rejects any request that doesn't include the correct hash.
+TGram compares the `X-Telegram-Bot-Api-Secret-Token` header with `md5(secret)` on every incoming request. If you configured `BOT_SECRET` in `.env`, the bot rejects any request that doesn't include the correct hash.
 
 > [!IMPORTANT]
 > MD5 is a one-way hash, **not encryption**. The hash itself acts as the credential: anyone who learns it can send valid webhook requests. Keep it private, use HTTPS and choose a long random secret.
@@ -124,7 +143,7 @@ php vendor/bin/tgram hook:about
 
 This will display information about your bot including the username and whether the webhook is properly configured.
 
-Once you have configured your config.php file and set up the webhook, you can initialize your bot. Create a `.php` file in the root of your project and add the following code, this will be the starting point of your bot.
+Once you have configured `storage/config.php` and set up the webhook, you can initialize your bot. Create a `.php` file in the root of your project and add the following code, this will be the starting point of your bot.
 
 ```php
 require_once 'vendor/autoload.php';
@@ -149,11 +168,12 @@ tgram-project/
 ├── storage/
 │   ├── cache/            # Cache files
 │   ├── logs/             # Generated log files
+│   ├── config.php        # Bot configuration (reads secrets from .env)
 │   ├── commands.json     # Registered commands
 │   └── callbacks.json   # Registered callbacks
 ├── vendor/              # Composer dependencies
 ├── index.php            # Bot entry point
-├── config.php           # Bot configuration
+├── .env                 # Secrets and environment values
 └── composer.json        # Dependencies
 ```
 
