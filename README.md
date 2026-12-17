@@ -1,6 +1,6 @@
 # TGram PHP
 
-[![API Version](https://img.shields.io/badge/Bot%20API-10.5-32a2da?style=for-the-badge&logo=Telegram)]([https://core.telegram.org/bots/api#august-24-2026](https://core.telegram.org/bots/api#november-22-2026))
+[![API Version](https://img.shields.io/badge/Bot%20API-10.5-32a2da?style=for-the-badge&logo=Telegram)](https://core.telegram.org/bots/api#november-22-2026)
 [![Version](https://img.shields.io/github/v/release/al3x5dev/tgram?include_prereleases-blue&style=for-the-badge&color=blue)](https://packagist.org/packages/mk4u/tgram)
 [![License](https://img.shields.io/github/license/al3x5dev/tgram?style=for-the-badge)](https://github.com/al3x5dev/tgram/blob/main/LICENSE)
 [![PHP](https://img.shields.io/badge/php-8.5+-green?style=for-the-badge&logo=php&color=blue)](https://php.net/)
@@ -9,7 +9,7 @@
 **Telegram Bot API SDK for PHP.**
 
 A lightweight PHP SDK for building Telegram bots with a simple, expressive API
-and minimal dependencies. Covers the Telegram Bot API (v10.3) with first-class
+and minimal dependencies. Covers the Telegram Bot API (v10.5) with first-class
 entities and developer-friendly tooling:
 
 - **Entity system** — every API response is mapped to an object with dynamic properties: `$message->from->first_name`.
@@ -17,7 +17,7 @@ entities and developer-friendly tooling:
   `#[Callback('action')]` with argument parsing.
 - **All update types** — commands, callbacks, handlers, conversations and a
   middleware pipeline.
-- **Rich messages** (Bot API 10.3 format) — `Text`, `RichMessage` and `Block`
+- **Rich messages** — `Text`, `RichMessage` and `Block`
   builders for beautiful messages.
 - **Keyboard factory** — fluent inline & reply keyboards
   (`Keyboard::inline()`, `Keyboard::reply()`).
@@ -27,6 +27,16 @@ entities and developer-friendly tooling:
 > [!NOTE]
 > Before you start creating code, you must have created your bot in Telegram.
 > [Here's how to do it](https://core.telegram.org/bots/features#creating-a-new-bot).
+
+## Ecosystem
+
+| Package | What it is |
+|---------|------------|
+| [**tgram**](https://github.com/al3x5dev/tgram) | Core SDK — pure PHP 8.5+, framework-agnostic. This repository. |
+| [**larabot**](https://github.com/al3x5dev/larabot) | Laravel wrapper built on tgram — Artisan commands, service provider, `config/bot.php` and `.env` support. |
+
+Use **tgram** standalone in any PHP project, or **larabot** inside Laravel
+and drive the same bot with `php artisan tgram:*`.
 
 ## Requirements
 

@@ -142,7 +142,7 @@ $this->reply(Text::expandableBlockQuote('This is an expandable blockquote'));
 
 ## Rich Text Formatting (for RichMessage)
 
-These methods return `RichText` entity objects (not strings) for use inside `RichMessage` blocks and tables. They produce the nested JSON structure required by the Telegram Bot API 7.0+ rich message format.
+These methods return `RichText` entity objects (not strings) for use inside `RichMessage` blocks and tables. They produce the nested JSON structure required by the Telegram Bot API 10.1+ rich message format.
 
 ```php
 use Mk4U\TGram\Core\Text;
