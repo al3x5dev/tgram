@@ -619,179 +619,228 @@ php vendor/bin/tgram skill --force  # overwrites local edits
 
 ---
 
-## 16. Handler System
+## 15. Handler System
+
+Telegram updates that don't match commands or callbacks are processed by the Handler System. While `message` and `callback_query` updates are handled automatically by TGram's command and callback systems, other update types require dedicated handlers.
 
 ### What are Handlers?
 
-Handlers in TGram are classes that process updates that don't match any command or callback. They allow you to handle arbitrary messages, inline queries, and other update types with a flexible routing system.
+Handlers process specific types of Telegram updates beyond standard messages and commands. They are designed to manage specialized events that occur in Telegram interactions.
 
-### Handler Structure
+### Creating handlers
 
+Generate handler scaffolding with:
+
+```bash
+php vendor/bin/tgram handler
 ```
-bot/Handlers/
-├── MessageHandler.php
-├── InlineQueryHandler.php
-└── (your custom handlers)
-```
 
-### Required Pattern
+This creates a new handler in `bot/Handlers/`.
+
+### Basic handler structure
 
 ```php
 namespace Bot\Handlers;
 
 use Mk4U\TGram\Core\Actions\Handlers;
-use Mk4U\TGram\Updates\Update;
 
-final class EchoHandler extends Handlers
+class ChannelPost extends Handlers
 {
-    public function handle(Update $update): void
+    public function execute(): void
     {
-        $text = $update->message->text ?? '';
-        $this->reply("You said: $text");
+        $post  = $this->update->channel_post;
+        $chatId = $post->chat->id;
+
+        $this->sendMessage($chatId, 'New channel post: ' . $post->text);
     }
 }
 ```
 
-### Handler Routing
+### InlineQuery Handler Example
 
-Handlers are routed based on the update type and optional filters:
-
-- **Message handlers** — Receive any message that doesn't match a command
-- **InlineQuery handlers** — Receive inline queries
-- **CallbackQuery handlers** — Receive callback queries (if not matched by `#[Callback]`)
-- **ChannelPost, ShippingQuery, PreCheckoutQuery, etc.** — Other update types
-
-### Example: Echo Handler
+The InlineQuery handler allows your bot to respond to inline queries. Users can search for content directly in any chat by typing `@yourbot query`.
 
 ```php
 namespace Bot\Handlers;
 
 use Mk4U\TGram\Core\Actions\Handlers;
-use Mk4U\TGram\Updates\Update;
+use Mk4U\TGram\Core\Entities\InlineQueryResultPhoto;
+use Mk4U\TGram\Core\Entities\InlineQueryResultArticle;
 
-final class EchoHandler extends Handlers
+class InlineQuery extends Handlers
 {
-    public function handle(Update $update): void
+    public function execute(): void
     {
-        // Get the message text safely
-        $text = $update->message->text ?? '';
-        $chatId = $update->message->chat->id;
-        
-        // Reply to the user
-        $this->reply("Echo: $text", chat_id: $chatId);
-    }
-}
-```
+        $query = $this->update->inline_query;
+        $queryId = $query->id;
+        $queryText = $query->query ?? '';
+        $offset = (int) ($query->offset ?? 0);
 
-### Registering Handlers
-
-Handlers are registered in `bot/middleware.php` under the ` handlers` key, or they can be auto-discovered based on their location in the `bot/Handlers/` directory.
-
-```php
-return [
-    'global' => [],
-    'types' => [
-        'message' => [
-            MessageHandler::class,
-        ],
-        'callback_query' => [],
-    ],
-    'commands' => [],
-];
-```
-
-### Handler Methods
-
-Handlers have access to these useful methods:
-
-- `$this->reply($text)` — Responds to the current chat
-- `$this->replyWithMarkdown($text)` — Responds with Markdown parsing
-- `$this->replyWithHTML($text)` — Responds with HTML parsing
-- `$this->answerInlineQuery($results)` — For inline query handlers
-- `$this->getUpdate()` — Gets the full update object
-- `$this->arg($index)` — Gets arguments (if applicable)
-
-### Handling Unknown Messages
-
-When a user sends a message that doesn't match any command, and there's no inline button callback, the handler system catches it:
-
-```php
-// If user sends "hola" and there's no /start command handler:
-// The message handler will be invoked
-```
-
-### Handling Inline Queries
-
-```php
-namespace Bot\Handlers;
-
-use Mk4U\TGram\Core\Actions\Handlers;
-use Mk4U\TGram\Updates\Update;
-use Mk4U\TGram\Updates\InlineQuery;
-use Mk4U\TGram\Updates\InlineQueryResultArticle;
-use Mk4U\TGram\Updates\InlineQueryResultButton;
-use Mk4U\TGram\Updates\InputTextMessageContent;
-
-final class SearchHandler extends Handlers
-{
-    public function handle(Update $update): void
-    {
-        $query = $update->inlineQuery->query;
-        
         $results = [
             InlineQueryResultArticle::make('1')
-                ->title('Result 1')
-                ->inputMessageContent(InputTextMessageContent::make("You searched for: $query")),
+                ->title('Resultado')
+                ->inputMessageContent(InputTextMessageContent::make("Encontraste: $queryText")),
             InlineQueryResultArticle::make('2')
-                ->title('Result 2')
-                ->inputMessageContent(InputTextMessageContent::make("Another result")),
+                ->title('Otro resultado')
+                ->inputMessageContent(InputTextMessageContent::make("Más resultados")),
         ];
 
-        $update->inlineQuery->answer($results);
+        $this->answerInlineQuery($queryId, $results, 300, false);
     }
 }
 ```
 
-### Handler Priority
+### Supported Handler Types
 
-The handler routing follows this priority order:
+TGram supports the following handler types, mapping directly to Telegram update types:
 
-1. **Commands** — `#[Command('/name')]` matched first
-2. **Callbacks** — `#[Callback('action')]` matched second
-3. **Default Handlers** — Caught by the Handler system last
+| Handler Class | Telegram Update Type | Description |
+|---------------|----------------------|-------------|
+| `ChannelPost.php` | `channel_post` | New messages in channels |
+| `EditedChannelPost.php` | `edited_channel_post` | Edited messages in channels |
+| `MyChatMember.php` | `my_chat_member` | Bot's member status changes |
+| `ChatMember.php` | `chat_member` | Group member status changes |
+| `Poll.php` | `poll` | Poll state changes |
+| `PollAnswer.php` | `poll_answer` | User responses to polls |
+| `ShippingQuery.php` | `shipping_query` | Shipping information requests |
+| `PreCheckoutQuery.php` | `pre_checkout_query` | Payment confirmation requests |
+| `ChatJoinRequest.php` | `chat_join_request` | Requests to join protected groups |
+| `InlineQuery.php` | `inline_query` | Inline search requests |
+| `ChosenInlineResult.php` | `chosen_inline_result` | Selected inline result |
+| `EditedMessage.php` | `edited_message` | Edited messages in private chats |
 
-This means:
-- If a command matches `#[Command('/start')]`, it will be executed
-- If a callback matches `#[Callback('join')]`, it will be executed
-- If neither matches, the Handler system processes the update
+> **Nota:** Regular `message` updates are handled by the Command system, and `callback_query` updates are handled by the Callback system.
 
-### Custom Filtering
+> **[TIP]** Any update type listed in the [Telegram Bot API Updates](https://core.telegram.org/bots/api#update) object is supported. Add a class in `bot/Handlers/` whose name matches the PascalCase version of the update field (e.g. `business_message` → `BusinessMessage`) and access its data through `$this->update-><field>`.
 
-Handlers can also implement custom filtering logic in their `handle()` method by checking the update properties:
+### Handler Execution Flow
+
+TGram routes updates using this resolution logic:
 
 ```php
-final class AdminHandler extends Handlers
+private function resolveHandler(string $type): void
 {
-    public function handle(Update $update): void
-    {
-        // Only admins can use this handler
-        if (!in_array($update->message->from->id, Config::get('admins'))) {
-            return; // Ignore non-admin messages
-        }
-        
-        $this->reply("Admin command executed");
-    }
+    // Convert update type to PascalCase
+    $handler = preg_replace_callback('/_([a-z])/', function ($match) {
+        return strtoupper($match[1]);
+    }, $type);
+
+    // Build handler class
+    $class = 'Bot\\Handlers\\' . ucfirst($handler);
+    classValidator($class, Handlers::class, 'Handler');
+
+    (new $class($this->update))->execute();
 }
 ```
 
-### Handler vs Middleware
+That is, the update type `channel_post` maps to the class `Bot\Handlers\ChannelPost`, `my_chat_member` to `Bot\Handlers\MyChatMember`, and so on.
 
-| Handler | Middleware |
-|---------|------------|
-| Processes a specific update type | Filters/pipes through all updates |
-| Has `handle(Update $update): void` | Has `handle(Closure $next): bool` |
-| Stops pipeline when done | Must call `$next()` to continue |
-| Routes to specific classes | Modifies the pipeline flow |
+### Key Features
+
+1. **Automatic Registration**: 
+   - Handlers are auto-registered when placed in `bot/Handlers/`
+   - No manual registration required
+
+2. **Update Access**: 
+   ```php
+   $this->update->channel_post;      // Channel posts
+   $this->update->my_chat_member;    // Membership changes
+   $this->update->poll;              // Active polls
+   ```
+
+3. **Response Methods**: 
+   ```php
+   $this->reply("Basic response");
+
+   $shippingQuery = $this->update->shipping_query;
+   $this->answerShippingQuery($shippingQuery->id, true);
+
+   $post = $this->update->channel_post;
+   $this->sendDocument($post->chat->id, 'file.pdf');
+   ```
+
+### Best Practices
+
+1. **Single Responsibility**: One handler per update type
+2. **Error handling**: Wrap operations in try/catch blocks
+3. **Logging**: Implement logging for important events
+4. **Naming**: Use descriptive names matching Telegram's update types
+5. **Efficiency**: Keep handlers lightweight and delegate complex operations to services
+
+### When to Use Handlers
+
+- Processing channel content
+- Handling group membership changes
+- Managing payments and shipping
+- Tracking poll responses
+- Tracking group join requests
+- Handling inline search results
+
+---
+
+## 16. AI Skills
+
+TGram includes auto-installable skills so IA agents (Claude, Codex) understand the SDK.
+
+### Installation
+
+```bash
+php vendor/bin/tgram skill
+```
+
+### Generated Skills
+
+| File | Content |
+|---------|-----------|
+| `.claude/skills/tgram/SKILL.md` | SDK patterns: entities, commands, callbacks, keyboards, conversations, middleware. |
+| `.claude/skills/tgram-cli/SKILL.md` | CLI workflow: `install`, `register`, `hook:*`, `poll`. |
+| `.codex/skills/` (same content) | For Codex and similar agents. |
+
+### `tgram` Skill Content
+
+Covers from entity access to advanced middlewares, with ready-to-use code examples. Agents should read this file before writing or reviewing bot code.
+
+### Refresh
+
+```bash
+php vendor/bin/tgram skill --force  # overwrites local edits
+```
+
+---
+
+## 16. FAQ - Frequently Asked Questions
+
+### Why don't my commands dispatch?
+
+- Did you run `php vendor/bin/tgram register` after creating them?
+- The key in `storage/commands.json` includes `/` (e.g., `/start`), but middleware uses without `/`.
+
+### Why do I get a 403 error in webhook?
+
+- The `X-Telegram-Bot-Api-Secret-Token` header doesn't match `md5(BOT_SECRET)`.
+- Check `.env` and re-run `hook:set`.
+
+### Why don't `null` parameters get sent to Telegram?
+
+- `ApiClient::normalizeParams()` discards `null` by design (Telegram rejects them).
+- Optionally, pass `http_errors: false` in the client config if you need fine-grained control.
+
+### Why does my conversation reset?
+
+- The conversation cache uses `hash('sha256', "chat:user")`. If you use `:` in negative IDs, switch to hashing.
+- Make sure to call `$this->stopConversation()` when finished.
+
+### Can I mix webhook and polling?
+
+- Not recommended. A bot should use one or the other. If you need both, use polling in development and webhook in production.
+
+### How to update from PHPUnit to Pest?
+
+1. `composer remove phpunit/phpunit --no-update`
+2. `composer require pestphp/pest ^5.4 --dev`
+3. `composer config allow-plugins.pestphp/pest-plugin true`
+4. Rewrite test classes to `describe/test/expect` syntax (or use the already migrated files in `tests/Unit/`).
+5. Delete `phpunit.xml` if you no longer need it.
 
 ---
 
