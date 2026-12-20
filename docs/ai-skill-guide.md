@@ -619,7 +619,183 @@ php vendor/bin/tgram skill --force  # overwrites local edits
 
 ---
 
-## 15. Additional Resources
+## 16. Handler System
+
+### What are Handlers?
+
+Handlers in TGram are classes that process updates that don't match any command or callback. They allow you to handle arbitrary messages, inline queries, and other update types with a flexible routing system.
+
+### Handler Structure
+
+```
+bot/Handlers/
+├── MessageHandler.php
+├── InlineQueryHandler.php
+└── (your custom handlers)
+```
+
+### Required Pattern
+
+```php
+namespace Bot\Handlers;
+
+use Mk4U\TGram\Core\Actions\Handlers;
+use Mk4U\TGram\Updates\Update;
+
+final class EchoHandler extends Handlers
+{
+    public function handle(Update $update): void
+    {
+        $text = $update->message->text ?? '';
+        $this->reply("You said: $text");
+    }
+}
+```
+
+### Handler Routing
+
+Handlers are routed based on the update type and optional filters:
+
+- **Message handlers** — Receive any message that doesn't match a command
+- **InlineQuery handlers** — Receive inline queries
+- **CallbackQuery handlers** — Receive callback queries (if not matched by `#[Callback]`)
+- **ChannelPost, ShippingQuery, PreCheckoutQuery, etc.** — Other update types
+
+### Example: Echo Handler
+
+```php
+namespace Bot\Handlers;
+
+use Mk4U\TGram\Core\Actions\Handlers;
+use Mk4U\TGram\Updates\Update;
+
+final class EchoHandler extends Handlers
+{
+    public function handle(Update $update): void
+    {
+        // Get the message text safely
+        $text = $update->message->text ?? '';
+        $chatId = $update->message->chat->id;
+        
+        // Reply to the user
+        $this->reply("Echo: $text", chat_id: $chatId);
+    }
+}
+```
+
+### Registering Handlers
+
+Handlers are registered in `bot/middleware.php` under the ` handlers` key, or they can be auto-discovered based on their location in the `bot/Handlers/` directory.
+
+```php
+return [
+    'global' => [],
+    'types' => [
+        'message' => [
+            MessageHandler::class,
+        ],
+        'callback_query' => [],
+    ],
+    'commands' => [],
+];
+```
+
+### Handler Methods
+
+Handlers have access to these useful methods:
+
+- `$this->reply($text)` — Responds to the current chat
+- `$this->replyWithMarkdown($text)` — Responds with Markdown parsing
+- `$this->replyWithHTML($text)` — Responds with HTML parsing
+- `$this->answerInlineQuery($results)` — For inline query handlers
+- `$this->getUpdate()` — Gets the full update object
+- `$this->arg($index)` — Gets arguments (if applicable)
+
+### Handling Unknown Messages
+
+When a user sends a message that doesn't match any command, and there's no inline button callback, the handler system catches it:
+
+```php
+// If user sends "hola" and there's no /start command handler:
+// The message handler will be invoked
+```
+
+### Handling Inline Queries
+
+```php
+namespace Bot\Handlers;
+
+use Mk4U\TGram\Core\Actions\Handlers;
+use Mk4U\TGram\Updates\Update;
+use Mk4U\TGram\Updates\InlineQuery;
+use Mk4U\TGram\Updates\InlineQueryResultArticle;
+use Mk4U\TGram\Updates\InlineQueryResultButton;
+use Mk4U\TGram\Updates\InputTextMessageContent;
+
+final class SearchHandler extends Handlers
+{
+    public function handle(Update $update): void
+    {
+        $query = $update->inlineQuery->query;
+        
+        $results = [
+            InlineQueryResultArticle::make('1')
+                ->title('Result 1')
+                ->inputMessageContent(InputTextMessageContent::make("You searched for: $query")),
+            InlineQueryResultArticle::make('2')
+                ->title('Result 2')
+                ->inputMessageContent(InputTextMessageContent::make("Another result")),
+        ];
+
+        $update->inlineQuery->answer($results);
+    }
+}
+```
+
+### Handler Priority
+
+The handler routing follows this priority order:
+
+1. **Commands** — `#[Command('/name')]` matched first
+2. **Callbacks** — `#[Callback('action')]` matched second
+3. **Default Handlers** — Caught by the Handler system last
+
+This means:
+- If a command matches `#[Command('/start')]`, it will be executed
+- If a callback matches `#[Callback('join')]`, it will be executed
+- If neither matches, the Handler system processes the update
+
+### Custom Filtering
+
+Handlers can also implement custom filtering logic in their `handle()` method by checking the update properties:
+
+```php
+final class AdminHandler extends Handlers
+{
+    public function handle(Update $update): void
+    {
+        // Only admins can use this handler
+        if (!in_array($update->message->from->id, Config::get('admins'))) {
+            return; // Ignore non-admin messages
+        }
+        
+        $this->reply("Admin command executed");
+    }
+}
+```
+
+### Handler vs Middleware
+
+| Handler | Middleware |
+|---------|------------|
+| Processes a specific update type | Filters/pipes through all updates |
+| Has `handle(Update $update): void` | Has `handle(Closure $next): bool` |
+| Stops pipeline when done | Must call `$next()` to continue |
+| Routes to specific classes | Modifies the pipeline flow |
+
+---
+
+## 17. Additional Resources
 
 - **Repository**: https://github.com/al3x5dev/tgram
 - **API Docs**: https://core.telegram.org/bots/api
