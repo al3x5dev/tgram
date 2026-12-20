@@ -152,6 +152,7 @@ php vendor/bin/tgram register
 - [Events logger](docs/logger.md)
 - [Middlewares](docs/middlewares.md)
 - [Rich messages](docs/rich-message-examples.md)
+- [AI skills guide](docs/ai-skill-guide.md)
 
 ## License
 
