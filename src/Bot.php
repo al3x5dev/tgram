@@ -18,7 +18,7 @@ class Bot
 {
     public const NAME = 'TGram';
 
-    public const VERSION = '1.0.0';
+    public const VERSION = '1.1.0';
 
     public ?Update $update = null;
 
@@ -51,7 +51,7 @@ class Bot
                 echo Response::json(
                     ['message' => 'unauthorized resource'],
                     Status::Forbidden
-                );
+                )->send();
                 exit();
             }
         }

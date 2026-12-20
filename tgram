@@ -26,6 +26,7 @@ use Mk4U\TGram\Commands\InstallCommand;
 use Mk4U\TGram\Commands\MiddlewareCommand;
 use Mk4U\TGram\Commands\PollCommand;
 use Mk4U\TGram\Commands\RegisterCommand;
+use Mk4U\TGram\Commands\SkillsCommand;
 use Symfony\Component\Console\Application;
 
 $app = new Application(Bot::NAME, 'v' . Bot::VERSION);
@@ -33,6 +34,7 @@ $app = new Application(Bot::NAME, 'v' . Bot::VERSION);
 // ... register commands
 $app->addCommand(new InstallCommand());
 $app->addCommand(new RegisterCommand());
+$app->addCommand(new SkillsCommand());
 //webhook
 $app->addCommand(new HookSetCommand());
 $app->addCommand(new HookDeleteCommand());

@@ -25,14 +25,14 @@
     },
     "require": {
         "php": ">=8.5",
-        "mk4u/http": "^2.0",
-        "mk4u/cache": "^0.4.2",
+        "mk4u/http": "^3.0",
+        "mk4u/cache": "^1.0",
         "monolog/monolog": "^3.10",
         "symfony/console": "^8.1"
     },
     "require-dev": {
         "mk4u/tgapikit": "^0.7.0",
-        "phpunit/phpunit": "^11.5"
+        "pestphp/pest": "^5.4"
     },
     "autoload": {
         "psr-4": {
@@ -50,6 +50,11 @@
     "bin": [
         "tgram"
     ],
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
     "minimum-stability": "stable",
     "prefer-stable": true
 }

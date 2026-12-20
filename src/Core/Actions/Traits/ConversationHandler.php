@@ -22,7 +22,9 @@ trait ConversationHandler
             'callback_query' => $this->update->__get($type)->message,
             'message' => $this->update->__get($type),
         };
-        return "{$entity->chat->id}:{$entity->from->id}";
+        // mk4u/cache v1 validates PSR-16 keys: only [A-Za-z0-9_.] are allowed,
+        // so ':' and negative chat ids must be hashed into a safe key.
+        return hash('sha256', "{$entity->chat->id}:{$entity->from->id}");
     }
 
     private function isTalking(): bool
