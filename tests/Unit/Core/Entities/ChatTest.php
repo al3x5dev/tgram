@@ -1,38 +1,31 @@
 <?php
 
-namespace Tests\Unit\Core\Entities;
-
 use Mk4U\TGram\Core\Entities\Chat;
-use PHPUnit\Framework\TestCase;
 
-class ChatTest extends TestCase
-{
-    public function testPrivateChat(): void
-    {
+describe('Chat', function () {
+    test('private chat', function () {
         $chat = new Chat([
             'id' => 123456,
             'type' => 'private',
         ]);
 
-        $this->assertSame(123456, $chat->id);
-        $this->assertSame('private', $chat->type);
-    }
+        expect($chat->id)->toBe(123456)
+            ->and($chat->type)->toBe('private');
+    });
 
-    public function testGroupChat(): void
-    {
+    test('group chat', function () {
         $chat = new Chat([
             'id' => -100123456,
             'type' => 'group',
             'title' => 'My Group',
         ]);
 
-        $this->assertSame(-100123456, $chat->id);
-        $this->assertSame('group', $chat->type);
-        $this->assertSame('My Group', $chat->title);
-    }
+        expect($chat->id)->toBe(-100123456)
+            ->and($chat->type)->toBe('group')
+            ->and($chat->title)->toBe('My Group');
+    });
 
-    public function testSupergroupChat(): void
-    {
+    test('supergroup chat', function () {
         $chat = new Chat([
             'id' => -100999,
             'type' => 'supergroup',
@@ -41,37 +34,34 @@ class ChatTest extends TestCase
             'is_forum' => true,
         ]);
 
-        $this->assertSame('supergroup', $chat->type);
-        $this->assertSame('mygroup', $chat->username);
-        $this->assertTrue($chat->is_forum);
-    }
+        expect($chat->type)->toBe('supergroup')
+            ->and($chat->username)->toBe('mygroup')
+            ->and($chat->is_forum)->toBeTrue();
+    });
 
-    public function testChannelChat(): void
-    {
+    test('channel chat', function () {
         $chat = new Chat([
             'id' => -100111,
             'type' => 'channel',
             'title' => 'My Channel',
         ]);
 
-        $this->assertSame('channel', $chat->type);
-        $this->assertSame('My Channel', $chat->title);
-    }
+        expect($chat->type)->toBe('channel')
+            ->and($chat->title)->toBe('My Channel');
+    });
 
-    public function testOptionalPropertiesAreNull(): void
-    {
+    test('optional properties are null', function () {
         $chat = new Chat(['id' => 1, 'type' => 'private']);
 
-        $this->assertNull($chat->title);
-        $this->assertNull($chat->username);
-        $this->assertNull($chat->first_name);
-        $this->assertNull($chat->last_name);
-        $this->assertNull($chat->is_forum);
-        $this->assertNull($chat->is_direct_messages);
-    }
+        expect($chat->title)->toBeNull()
+            ->and($chat->username)->toBeNull()
+            ->and($chat->first_name)->toBeNull()
+            ->and($chat->last_name)->toBeNull()
+            ->and($chat->is_forum)->toBeNull()
+            ->and($chat->is_direct_messages)->toBeNull();
+    });
 
-    public function testNameProperties(): void
-    {
+    test('name properties', function () {
         $chat = new Chat([
             'id' => 1,
             'type' => 'private',
@@ -79,23 +69,21 @@ class ChatTest extends TestCase
             'last_name' => 'Smith',
         ]);
 
-        $this->assertSame('Alice', $chat->first_name);
-        $this->assertSame('Smith', $chat->last_name);
-    }
+        expect($chat->first_name)->toBe('Alice')
+            ->and($chat->last_name)->toBe('Smith');
+    });
 
-    public function testIsDirectMessages(): void
-    {
+    test('is direct messages', function () {
         $chat = new Chat([
             'id' => 1,
             'type' => 'private',
             'is_direct_messages' => true,
         ]);
 
-        $this->assertTrue($chat->is_direct_messages);
-    }
+        expect($chat->is_direct_messages)->toBeTrue();
+    });
 
-    public function testJsonSerialize(): void
-    {
+    test('json serialize', function () {
         $chat = new Chat([
             'id' => -100123,
             'type' => 'supergroup',
@@ -103,17 +91,17 @@ class ChatTest extends TestCase
         ]);
 
         $data = json_decode(json_encode($chat), true);
-        $this->assertSame(-100123, $data['id']);
-        $this->assertSame('supergroup', $data['type']);
-        $this->assertSame('Test Group', $data['title']);
-    }
 
-    public function testHasProperty(): void
-    {
+        expect($data['id'])->toBe(-100123)
+            ->and($data['type'])->toBe('supergroup')
+            ->and($data['title'])->toBe('Test Group');
+    });
+
+    test('has property', function () {
         $chat = new Chat(['id' => 1, 'type' => 'private']);
 
-        $this->assertTrue($chat->hasProperty('id'));
-        $this->assertTrue($chat->hasProperty('type'));
-        $this->assertFalse($chat->hasProperty('nonexistent'));
-    }
-}
+        expect($chat->hasProperty('id'))->toBeTrue()
+            ->and($chat->hasProperty('type'))->toBeTrue()
+            ->and($chat->hasProperty('nonexistent'))->toBeFalse();
+    });
+});

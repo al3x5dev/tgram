@@ -1,27 +1,16 @@
 <?php
 
-namespace Tests\Unit\Core;
-
-use Mk4U\TGram\Config;
 use Mk4U\TGram\Core\Entities\Update;
-use PHPUnit\Framework\TestCase;
 
-class UpdateTest extends TestCase
-{
-    protected function setUp(): void
-    {
-        $reflection = new \ReflectionClass(Config::class);
-        $reflection->setStaticPropertyValue('init', null);
-        $reflection->setStaticPropertyValue('cfg', []);
+beforeEach(function () {
+    resetTgramConfig([
+        'token' => '1234567890:ABCdefGHIjklMNOpqrsTUVwxyz',
+        'abs_path' => '/tmp',
+    ]);
+});
 
-        Config::init([
-            'token' => '1234567890:ABCdefGHIjklMNOpqrsTUVwxyz',
-            'abs_path' => '/tmp',
-        ]);
-    }
-
-    public function testTypeReturnsMessage(): void
-    {
+describe('Update', function () {
+    test('type returns message', function () {
         $update = new Update([
             'update_id' => 1,
             'message' => [
@@ -33,11 +22,10 @@ class UpdateTest extends TestCase
             ],
         ]);
 
-        $this->assertSame('message', $update->type());
-    }
+        expect($update->type())->toBe('message');
+    });
 
-    public function testTypeReturnsCallbackQuery(): void
-    {
+    test('type returns callback query', function () {
         $update = new Update([
             'update_id' => 1,
             'callback_query' => [
@@ -54,20 +42,18 @@ class UpdateTest extends TestCase
             ],
         ]);
 
-        $this->assertSame('callback_query', $update->type());
-    }
+        expect($update->type())->toBe('callback_query');
+    });
 
-    public function testTypeReturnsNullForUnknown(): void
-    {
+    test('type returns null for unknown', function () {
         $update = new Update([
             'update_id' => 1,
         ]);
 
-        $this->assertNull($update->type());
-    }
+        expect($update->type())->toBeNull();
+    });
 
-    public function testFromIdReturnsUserId(): void
-    {
+    test('from id returns user id', function () {
         $update = new Update([
             'update_id' => 1,
             'message' => [
@@ -79,18 +65,16 @@ class UpdateTest extends TestCase
             ],
         ]);
 
-        $this->assertSame(123, $update->fromId());
-    }
+        expect($update->fromId())->toBe(123);
+    });
 
-    public function testFromIdReturnsNullForUnknownType(): void
-    {
+    test('from id returns null for unknown type', function () {
         $update = new Update(['update_id' => 1]);
 
-        $this->assertNull($update->fromId());
-    }
+        expect($update->fromId())->toBeNull();
+    });
 
-    public function testChatIdReturnsChatId(): void
-    {
+    test('chat id returns chat id', function () {
         $update = new Update([
             'update_id' => 1,
             'message' => [
@@ -102,13 +86,12 @@ class UpdateTest extends TestCase
             ],
         ]);
 
-        $this->assertSame(456, $update->chatId());
-    }
+        expect($update->chatId())->toBe(456);
+    });
 
-    public function testChatIdReturnsNullForUnknownType(): void
-    {
+    test('chat id returns null for unknown type', function () {
         $update = new Update(['update_id' => 1]);
 
-        $this->assertNull($update->chatId());
-    }
-}
+        expect($update->chatId())->toBeNull();
+    });
+});

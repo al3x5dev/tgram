@@ -1,101 +1,92 @@
 <?php
 
-namespace Tests\Unit\Core;
-
 use Mk4U\TGram\Core\Entity;
 use Mk4U\TGram\Exceptions\BotException;
-use PHPUnit\Framework\TestCase;
 
-class EntityTest extends TestCase
+/**
+ * Anonymous entity fixture with a mapped child, a mapped list and a bad class.
+ */
+function entityFixtureClass(): string
 {
-    private static string $fixtureClass;
+    static $class = null;
 
-    public static function setUpBeforeClass(): void
-    {
-        self::$fixtureClass = get_class(new class(['id' => 0]) extends Entity {
-            protected function setEntities(): array
-            {
-                return [
-                    'child' => self::class,
-                    'children' => [self::class],
-                    'mapped_to_missing' => 'Nonexistent\\FakeClass',
-                ];
-            }
-        });
-    }
+    return $class ??= get_class(new class(['id' => 0]) extends Entity {
+        protected function setEntities(): array
+        {
+            return [
+                'child' => self::class,
+                'children' => [self::class],
+                'mapped_to_missing' => 'Nonexistent\\FakeClass',
+            ];
+        }
+    });
+}
 
-    public function testBasicPropertyMapping(): void
-    {
-        $entity = new (self::$fixtureClass)([
+describe('Entity', function () {
+    test('basic property mapping', function () {
+        $entity = new (entityFixtureClass())([
             'id' => 123,
             'name' => 'test',
             'active' => true,
         ]);
 
-        $this->assertSame(123, $entity->id);
-        $this->assertSame('test', $entity->name);
-        $this->assertTrue($entity->active);
-    }
+        expect($entity->id)->toBe(123)
+            ->and($entity->name)->toBe('test')
+            ->and($entity->active)->toBeTrue();
+    });
 
-    public function testMissingPropertyReturnsNull(): void
-    {
-        $entity = new (self::$fixtureClass)(['id' => 1]);
+    test('missing property returns null', function () {
+        $entity = new (entityFixtureClass())(['id' => 1]);
 
-        $this->assertNull($entity->nonexistent);
-    }
+        expect($entity->nonexistent)->toBeNull();
+    });
 
-    public function testDynamicPropertySet(): void
-    {
-        $entity = new (self::$fixtureClass)(['id' => 1]);
+    test('dynamic property set', function () {
+        $entity = new (entityFixtureClass())(['id' => 1]);
         $entity->custom = 'value';
 
-        $this->assertSame('value', $entity->custom);
-    }
+        expect($entity->custom)->toBe('value');
+    });
 
-    public function testHasProperty(): void
-    {
-        $entity = new (self::$fixtureClass)(['id' => 1]);
+    test('has property', function () {
+        $entity = new (entityFixtureClass())(['id' => 1]);
 
-        $this->assertTrue($entity->hasProperty('id'));
-        $this->assertFalse($entity->hasProperty('nonexistent'));
-    }
+        expect($entity->hasProperty('id'))->toBeTrue()
+            ->and($entity->hasProperty('nonexistent'))->toBeFalse();
+    });
 
-    public function testIssetMagicMethod(): void
-    {
-        $entity = new (self::$fixtureClass)(['id' => 1]);
+    test('isset magic method', function () {
+        $entity = new (entityFixtureClass())(['id' => 1]);
 
-        $this->assertTrue(isset($entity->id));
-        $this->assertFalse(isset($entity->nonexistent));
-    }
+        expect(isset($entity->id))->toBeTrue()
+            ->and(isset($entity->nonexistent))->toBeFalse();
+    });
 
-    public function testGetProperties(): void
-    {
-        $entity = new (self::$fixtureClass)([
+    test('get properties', function () {
+        $entity = new (entityFixtureClass())([
             'id' => 1,
             'name' => 'test',
         ]);
 
         $props = $entity->getProperties();
-        $this->assertSame(1, $props['id']);
-        $this->assertSame('test', $props['name']);
-    }
 
-    public function testNestedEntityMapping(): void
-    {
-        $entity = new (self::$fixtureClass)([
+        expect($props['id'])->toBe(1)
+            ->and($props['name'])->toBe('test');
+    });
+
+    test('nested entity mapping', function () {
+        $entity = new (entityFixtureClass())([
             'id' => 1,
             'child' => ['id' => 2, 'name' => 'nested'],
         ]);
 
-        $childClass = self::$fixtureClass;
-        $this->assertInstanceOf($childClass, $entity->child);
-        $this->assertSame(2, $entity->child->id);
-        $this->assertSame('nested', $entity->child->name);
-    }
+        expect($entity->child)->toBeInstanceOf(entityFixtureClass())
+            ->and($entity->child->id)->toBe(2)
+            ->and($entity->child->name)->toBe('nested');
+    });
 
-    public function testArrayEntityMapping(): void
-    {
-        $entity = new (self::$fixtureClass)([
+    test('array entity mapping', function () {
+        $entity = new (entityFixtureClass())([
             'id' => 1,
             'children' => [
                 ['id' => 10],
@@ -103,57 +94,48 @@ class EntityTest extends TestCase
             ],
         ]);
 
-        $this->assertCount(2, $entity->children);
-        $childClass = self::$fixtureClass;
-        $this->assertInstanceOf($childClass, $entity->children[0]);
-        $this->assertSame(10, $entity->children[0]->id);
-        $this->assertSame(20, $entity->children[1]->id);
-    }
+        expect($entity->children)->toHaveCount(2)
+            ->and($entity->children[0])->toBeInstanceOf(entityFixtureClass())
+            ->and($entity->children[0]->id)->toBe(10)
+            ->and($entity->children[1]->id)->toBe(20);
+    });
 
-    public function testJsonSerialize(): void
-    {
-        $entity = new (self::$fixtureClass)([
+    test('JSON serialize', function () {
+        $entity = new (entityFixtureClass())([
             'id' => 1,
             'name' => 'test',
         ]);
 
-        $json = json_encode($entity);
-        $data = json_decode($json, true);
+        $data = json_decode(json_encode($entity), true);
 
-        $this->assertSame(1, $data['id']);
-        $this->assertSame('test', $data['name']);
-    }
+        expect($data['id'])->toBe(1)
+            ->and($data['name'])->toBe('test');
+    });
 
-    public function testToJson(): void
-    {
-        $entity = new (self::$fixtureClass)(['id' => 42]);
+    test('to JSON', function () {
+        $entity = new (entityFixtureClass())(['id' => 42]);
 
-        $this->assertSame('{"id":42}', $entity->toJson());
-    }
+        expect($entity->toJson())->toBe('{"id":42}');
+    });
 
-    public function testToString(): void
-    {
-        $entity = new (self::$fixtureClass)(['id' => 42]);
+    test('to string', function () {
+        $entity = new (entityFixtureClass())(['id' => 42]);
 
-        $this->assertSame('{"id":42}', (string) $entity);
-    }
+        expect((string) $entity)->toBe('{"id":42}');
+    });
 
-    public function testDebugInfo(): void
-    {
-        $entity = new (self::$fixtureClass)(['id' => 1, 'secret' => 'hidden']);
+    test('debug info', function () {
+        $entity = new (entityFixtureClass())(['id' => 1, 'secret' => 'hidden']);
 
         $info = $entity->__debugInfo();
-        $this->assertSame(1, $info['id']);
-        $this->assertSame('hidden', $info['secret']);
-    }
 
-    public function testCreateEntityThrowsOnMissingClass(): void
-    {
-        $this->expectException(BotException::class);
-        $this->expectExceptionMessage('not found');
+        expect($info['id'])->toBe(1)
+            ->and($info['secret'])->toBe('hidden');
+    });
 
-        new (self::$fixtureClass)([
+    test('create entity throws on missing class', function () {
+        expect(fn () => new (entityFixtureClass())([
             'mapped_to_missing' => ['data' => true],
-        ]);
-    }
-}
+        ]))->toThrow(BotException::class, 'not found');
+    });
+});

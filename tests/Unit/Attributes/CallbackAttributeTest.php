@@ -1,23 +1,17 @@
 <?php
 
-namespace Tests\Unit\Attributes;
-
 use Mk4U\TGram\Attributes\Callback;
-use PHPUnit\Framework\TestCase;
 
-class CallbackAttributeTest extends TestCase
-{
-    public function testGetNameReturnsActionName(): void
-    {
+describe('CallbackAttribute', function () {
+    test('getName returns the action name', function () {
         $attr = new Callback('confirm');
 
-        $this->assertSame('confirm', $attr->getName());
-    }
+        expect($attr->getName())->toBe('confirm');
+    });
 
-    public function testGetNameWithComplexAction(): void
-    {
+    test('getName with a complex action', function () {
         $attr = new Callback('user:ban:123');
 
-        $this->assertSame('user:ban:123', $attr->getName());
-    }
-}
+        expect($attr->getName())->toBe('user:ban:123');
+    });
+});

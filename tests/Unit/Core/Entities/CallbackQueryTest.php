@@ -1,17 +1,12 @@
 <?php
 
-namespace Tests\Unit\Core\Entities;
-
 use Mk4U\TGram\Core\Entities\CallbackQuery;
 use Mk4U\TGram\Core\Entities\MaybeInaccessibleMessage;
 use Mk4U\TGram\Core\Entities\Message;
 use Mk4U\TGram\Core\Entities\User;
-use PHPUnit\Framework\TestCase;
 
-class CallbackQueryTest extends TestCase
-{
-    public function testBasicProperties(): void
-    {
+describe('CallbackQuery', function () {
+    test('basic properties', function () {
         $cb = new CallbackQuery([
             'id' => 'cb123',
             'from' => [
@@ -23,13 +18,12 @@ class CallbackQueryTest extends TestCase
             'chat_instance' => 'instance1',
         ]);
 
-        $this->assertSame('cb123', $cb->id);
-        $this->assertSame('button_click', $cb->data);
-        $this->assertSame('instance1', $cb->chat_instance);
-    }
+        expect($cb->id)->toBe('cb123')
+            ->and($cb->data)->toBe('button_click')
+            ->and($cb->chat_instance)->toBe('instance1');
+    });
 
-    public function testFromIsHydratedAsUser(): void
-    {
+    test('from is hydrated as user', function () {
         $cb = new CallbackQuery([
             'id' => 'cb1',
             'from' => [
@@ -40,14 +34,13 @@ class CallbackQueryTest extends TestCase
             ],
         ]);
 
-        $this->assertInstanceOf(User::class, $cb->from);
-        $this->assertSame(42, $cb->from->id);
-        $this->assertSame('Bob', $cb->from->first_name);
-        $this->assertSame('bob', $cb->from->username);
-    }
+        expect($cb->from)->toBeInstanceOf(User::class)
+            ->and($cb->from->id)->toBe(42)
+            ->and($cb->from->first_name)->toBe('Bob')
+            ->and($cb->from->username)->toBe('bob');
+    });
 
-    public function testMessageIsHydratedAsMaybeInaccessibleMessage(): void
-    {
+    test('message is hydrated as maybe inaccessible message', function () {
         $cb = new CallbackQuery([
             'id' => 'cb1',
             'from' => ['id' => 1, 'first_name' => 'A'],
@@ -60,51 +53,49 @@ class CallbackQueryTest extends TestCase
             ],
         ]);
 
-        $this->assertInstanceOf(MaybeInaccessibleMessage::class, $cb->message);
-        $resolved = $cb->message->resolve();
-        $this->assertInstanceOf(Message::class, $resolved);
-        $this->assertSame(100, $resolved->message_id);
-        $this->assertSame('Original message', $resolved->text);
-    }
+        expect($cb->message)->toBeInstanceOf(MaybeInaccessibleMessage::class);
 
-    public function testInlineMessageId(): void
-    {
+        $resolved = $cb->message->resolve();
+
+        expect($resolved)->toBeInstanceOf(Message::class)
+            ->and($resolved->message_id)->toBe(100)
+            ->and($resolved->text)->toBe('Original message');
+    });
+
+    test('inline message id', function () {
         $cb = new CallbackQuery([
             'id' => 'cb1',
             'from' => ['id' => 1, 'first_name' => 'A'],
             'inline_message_id' => 'inline_123',
         ]);
 
-        $this->assertSame('inline_123', $cb->inline_message_id);
-    }
+        expect($cb->inline_message_id)->toBe('inline_123');
+    });
 
-    public function testGameShortName(): void
-    {
+    test('game short name', function () {
         $cb = new CallbackQuery([
             'id' => 'cb1',
             'from' => ['id' => 1, 'first_name' => 'A'],
             'game_short_name' => 'chess',
         ]);
 
-        $this->assertSame('chess', $cb->game_short_name);
-    }
+        expect($cb->game_short_name)->toBe('chess');
+    });
 
-    public function testOptionalPropertiesAreNull(): void
-    {
+    test('optional properties are null', function () {
         $cb = new CallbackQuery([
             'id' => 'cb1',
             'from' => ['id' => 1, 'first_name' => 'A'],
         ]);
 
-        $this->assertNull($cb->data);
-        $this->assertNull($cb->inline_message_id);
-        $this->assertNull($cb->chat_instance);
-        $this->assertNull($cb->game_short_name);
-        $this->assertNull($cb->message);
-    }
+        expect($cb->data)->toBeNull()
+            ->and($cb->inline_message_id)->toBeNull()
+            ->and($cb->chat_instance)->toBeNull()
+            ->and($cb->game_short_name)->toBeNull()
+            ->and($cb->message)->toBeNull();
+    });
 
-    public function testJsonSerialize(): void
-    {
+    test('json serialize', function () {
         $cb = new CallbackQuery([
             'id' => 'cb1',
             'from' => ['id' => 1, 'first_name' => 'A'],
@@ -112,20 +103,20 @@ class CallbackQueryTest extends TestCase
         ]);
 
         $data = json_decode(json_encode($cb), true);
-        $this->assertSame('cb1', $data['id']);
-        $this->assertSame('test_data', $data['data']);
-        $this->assertSame('A', $data['from']['first_name']);
-    }
 
-    public function testHasProperty(): void
-    {
+        expect($data['id'])->toBe('cb1')
+            ->and($data['data'])->toBe('test_data')
+            ->and($data['from']['first_name'])->toBe('A');
+    });
+
+    test('has property', function () {
         $cb = new CallbackQuery([
             'id' => 'cb1',
             'from' => ['id' => 1, 'first_name' => 'A'],
         ]);
 
-        $this->assertTrue($cb->hasProperty('id'));
-        $this->assertTrue($cb->hasProperty('from'));
-        $this->assertFalse($cb->hasProperty('nonexistent'));
-    }
-}
+        expect($cb->hasProperty('id'))->toBeTrue()
+            ->and($cb->hasProperty('from'))->toBeTrue()
+            ->and($cb->hasProperty('nonexistent'))->toBeFalse();
+    });
+});

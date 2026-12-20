@@ -1,66 +1,59 @@
 <?php
 
-namespace Tests\Unit\Core\Entities;
-
 use Mk4U\TGram\Core\Entities\Chat;
 use Mk4U\TGram\Core\Entities\MaybeInaccessibleMessage;
 use Mk4U\TGram\Core\Entities\Message;
 use Mk4U\TGram\Core\Entities\MessageEntity;
 use Mk4U\TGram\Core\Entities\PhotoSize;
 use Mk4U\TGram\Core\Entities\User;
-use PHPUnit\Framework\TestCase;
 
-class MessageTest extends TestCase
+/**
+ * Shared minimal message fixture used across the Message tests.
+ */
+function messageTestMinimalData(): array
 {
-    private static array $minimalData;
+    return [
+        'message_id' => 100,
+        'date' => 1700000000,
+        'text' => 'Hello world',
+        'from' => [
+            'id' => 1,
+            'is_bot' => false,
+            'first_name' => 'Alice',
+        ],
+        'chat' => [
+            'id' => 1,
+            'type' => 'private',
+        ],
+    ];
+}
 
-    public static function setUpBeforeClass(): void
-    {
-        self::$minimalData = [
-            'message_id' => 100,
-            'date' => 1700000000,
-            'text' => 'Hello world',
-            'from' => [
-                'id' => 1,
-                'is_bot' => false,
-                'first_name' => 'Alice',
-            ],
-            'chat' => [
-                'id' => 1,
-                'type' => 'private',
-            ],
-        ];
-    }
+describe('Message', function () {
+    test('minimal message', function () {
+        $msg = new Message(messageTestMinimalData());
 
-    public function testMinimalMessage(): void
-    {
-        $msg = new Message(self::$minimalData);
+        expect($msg->message_id)->toBe(100)
+            ->and($msg->date)->toBe(1700000000)
+            ->and($msg->text)->toBe('Hello world');
+    });
 
-        $this->assertSame(100, $msg->message_id);
-        $this->assertSame(1700000000, $msg->date);
-        $this->assertSame('Hello world', $msg->text);
-    }
+    test('from is hydrated as user', function () {
+        $msg = new Message(messageTestMinimalData());
 
-    public function testFromIsHydratedAsUser(): void
-    {
-        $msg = new Message(self::$minimalData);
+        expect($msg->from)->toBeInstanceOf(User::class)
+            ->and($msg->from->id)->toBe(1)
+            ->and($msg->from->first_name)->toBe('Alice');
+    });
 
-        $this->assertInstanceOf(User::class, $msg->from);
-        $this->assertSame(1, $msg->from->id);
-        $this->assertSame('Alice', $msg->from->first_name);
-    }
+    test('chat is hydrated as chat', function () {
+        $msg = new Message(messageTestMinimalData());
 
-    public function testChatIsHydratedAsChat(): void
-    {
-        $msg = new Message(self::$minimalData);
+        expect($msg->chat)->toBeInstanceOf(Chat::class)
+            ->and($msg->chat->id)->toBe(1)
+            ->and($msg->chat->type)->toBe('private');
+    });
 
-        $this->assertInstanceOf(Chat::class, $msg->chat);
-        $this->assertSame(1, $msg->chat->id);
-        $this->assertSame('private', $msg->chat->type);
-    }
-
-    public function testIsCommandWithBotCommand(): void
-    {
+    test('is command with bot command', function () {
         $msg = new Message([
             'message_id' => 1,
             'date' => 1700000000,
@@ -72,18 +65,16 @@ class MessageTest extends TestCase
             ],
         ]);
 
-        $this->assertTrue($msg->isCommand());
-    }
+        expect($msg->isCommand())->toBeTrue();
+    });
 
-    public function testIsCommandWithoutEntities(): void
-    {
-        $msg = new Message(self::$minimalData);
+    test('is command without entities', function () {
+        $msg = new Message(messageTestMinimalData());
 
-        $this->assertFalse($msg->isCommand());
-    }
+        expect($msg->isCommand())->toBeFalse();
+    });
 
-    public function testIsCommandWithNonCommandEntity(): void
-    {
+    test('is command with non command entity', function () {
         $msg = new Message([
             'message_id' => 1,
             'date' => 1700000000,
@@ -95,11 +86,10 @@ class MessageTest extends TestCase
             ],
         ]);
 
-        $this->assertFalse($msg->isCommand());
-    }
+        expect($msg->isCommand())->toBeFalse();
+    });
 
-    public function testEntitiesAreHydratedAsMessageEntityArray(): void
-    {
+    test('entities are hydrated as message entity array', function () {
         $msg = new Message([
             'message_id' => 1,
             'date' => 1700000000,
@@ -111,14 +101,13 @@ class MessageTest extends TestCase
             ],
         ]);
 
-        $this->assertIsArray($msg->entities);
-        $this->assertCount(1, $msg->entities);
-        $this->assertInstanceOf(MessageEntity::class, $msg->entities[0]);
-        $this->assertSame('bot_command', $msg->entities[0]->type);
-    }
+        expect($msg->entities)->toBeArray()
+            ->and($msg->entities)->toHaveCount(1)
+            ->and($msg->entities[0])->toBeInstanceOf(MessageEntity::class)
+            ->and($msg->entities[0]->type)->toBe('bot_command');
+    });
 
-    public function testPhotoArrayHydratedAsPhotoSizeArray(): void
-    {
+    test('photo array hydrated as photo size array', function () {
         $msg = new Message([
             'message_id' => 1,
             'date' => 1700000000,
@@ -130,15 +119,14 @@ class MessageTest extends TestCase
             ],
         ]);
 
-        $this->assertIsArray($msg->photo);
-        $this->assertCount(2, $msg->photo);
-        $this->assertInstanceOf(PhotoSize::class, $msg->photo[0]);
-        $this->assertSame('small', $msg->photo[0]->file_id);
-        $this->assertSame(800, $msg->photo[1]->width);
-    }
+        expect($msg->photo)->toBeArray()
+            ->and($msg->photo)->toHaveCount(2)
+            ->and($msg->photo[0])->toBeInstanceOf(PhotoSize::class)
+            ->and($msg->photo[0]->file_id)->toBe('small')
+            ->and($msg->photo[1]->width)->toBe(800);
+    });
 
-    public function testOptionalScalarProperties(): void
-    {
+    test('optional scalar properties', function () {
         $msg = new Message([
             'message_id' => 1,
             'date' => 1700000000,
@@ -155,19 +143,18 @@ class MessageTest extends TestCase
             'sender_boost_count' => 5,
         ]);
 
-        $this->assertSame(42, $msg->message_thread_id);
-        $this->assertSame(1700001000, $msg->edit_date);
-        $this->assertSame('media123', $msg->media_group_id);
-        $this->assertSame('Admin', $msg->author_signature);
-        $this->assertSame('Photo caption', $msg->caption);
-        $this->assertTrue($msg->is_topic_message);
-        $this->assertTrue($msg->has_protected_content);
-        $this->assertFalse($msg->is_from_offline);
-        $this->assertSame(5, $msg->sender_boost_count);
-    }
+        expect($msg->message_thread_id)->toBe(42)
+            ->and($msg->edit_date)->toBe(1700001000)
+            ->and($msg->media_group_id)->toBe('media123')
+            ->and($msg->author_signature)->toBe('Admin')
+            ->and($msg->caption)->toBe('Photo caption')
+            ->and($msg->is_topic_message)->toBeTrue()
+            ->and($msg->has_protected_content)->toBeTrue()
+            ->and($msg->is_from_offline)->toBeFalse()
+            ->and($msg->sender_boost_count)->toBe(5);
+    });
 
-    public function testReplyToMessageIsHydrated(): void
-    {
+    test('reply to message is hydrated', function () {
         $msg = new Message([
             'message_id' => 2,
             'date' => 1700000000,
@@ -183,13 +170,12 @@ class MessageTest extends TestCase
             ],
         ]);
 
-        $this->assertInstanceOf(Message::class, $msg->reply_to_message);
-        $this->assertSame(1, $msg->reply_to_message->message_id);
-        $this->assertSame('Original', $msg->reply_to_message->text);
-    }
+        expect($msg->reply_to_message)->toBeInstanceOf(Message::class)
+            ->and($msg->reply_to_message->message_id)->toBe(1)
+            ->and($msg->reply_to_message->text)->toBe('Original');
+    });
 
-    public function testSenderChatIsHydrated(): void
-    {
+    test('sender chat is hydrated', function () {
         $msg = new Message([
             'message_id' => 1,
             'date' => 1700000000,
@@ -199,12 +185,11 @@ class MessageTest extends TestCase
             'sender_chat' => ['id' => -100123, 'type' => 'channel', 'title' => 'My Channel'],
         ]);
 
-        $this->assertInstanceOf(Chat::class, $msg->sender_chat);
-        $this->assertSame('My Channel', $msg->sender_chat->title);
-    }
+        expect($msg->sender_chat)->toBeInstanceOf(Chat::class)
+            ->and($msg->sender_chat->title)->toBe('My Channel');
+    });
 
-    public function testNewChatMembersAreHydrated(): void
-    {
+    test('new chat members are hydrated', function () {
         $msg = new Message([
             'message_id' => 1,
             'date' => 1700000000,
@@ -216,15 +201,14 @@ class MessageTest extends TestCase
             ],
         ]);
 
-        $this->assertIsArray($msg->new_chat_members);
-        $this->assertCount(2, $msg->new_chat_members);
-        $this->assertInstanceOf(User::class, $msg->new_chat_members[0]);
-        $this->assertSame('New1', $msg->new_chat_members[0]->first_name);
-        $this->assertTrue($msg->new_chat_members[1]->is_bot);
-    }
+        expect($msg->new_chat_members)->toBeArray()
+            ->and($msg->new_chat_members)->toHaveCount(2)
+            ->and($msg->new_chat_members[0])->toBeInstanceOf(User::class)
+            ->and($msg->new_chat_members[0]->first_name)->toBe('New1')
+            ->and($msg->new_chat_members[1]->is_bot)->toBeTrue();
+    });
 
-    public function testMaybeInaccessibleMessageResolve(): void
-    {
+    test('maybe inaccessible message resolve', function () {
         $minMsg = new MaybeInaccessibleMessage([
             'from' => ['id' => 1, 'first_name' => 'A'],
             'message_id' => 1,
@@ -232,33 +216,31 @@ class MessageTest extends TestCase
         ]);
 
         $resolved = $minMsg->resolve();
-        $this->assertInstanceOf(Message::class, $resolved);
-    }
 
-    public function testMaybeInaccessibleMessageCreateWithFrom(): void
-    {
+        expect($resolved)->toBeInstanceOf(Message::class);
+    });
+
+    test('maybe inaccessible message create with from', function () {
         $resolved = MaybeInaccessibleMessage::create([
             'from' => ['id' => 1, 'first_name' => 'A'],
             'message_id' => 1,
             'date' => 1700000000,
         ]);
 
-        $this->assertInstanceOf(Message::class, $resolved);
-    }
+        expect($resolved)->toBeInstanceOf(Message::class);
+    });
 
-    public function testMaybeInaccessibleMessageCreateWithoutFrom(): void
-    {
+    test('maybe inaccessible message create without from', function () {
         $resolved = MaybeInaccessibleMessage::create([
             'message_id' => 1,
             'date' => 1700000000,
         ]);
 
-        $this->assertInstanceOf(MaybeInaccessibleMessage::class, $resolved);
-        $this->assertNotInstanceOf(Message::class, $resolved);
-    }
+        expect($resolved)->toBeInstanceOf(MaybeInaccessibleMessage::class)
+            ->and($resolved)->not->toBeInstanceOf(Message::class);
+    });
 
-    public function testCaptionEntitiesAreHydrated(): void
-    {
+    test('caption entities are hydrated', function () {
         $msg = new Message([
             'message_id' => 1,
             'date' => 1700000000,
@@ -270,31 +252,30 @@ class MessageTest extends TestCase
             ],
         ]);
 
-        $this->assertIsArray($msg->caption_entities);
-        $this->assertCount(1, $msg->caption_entities);
-        $this->assertInstanceOf(MessageEntity::class, $msg->caption_entities[0]);
-        $this->assertSame('bot_command', $msg->caption_entities[0]->type);
-    }
+        expect($msg->caption_entities)->toBeArray()
+            ->and($msg->caption_entities)->toHaveCount(1)
+            ->and($msg->caption_entities[0])->toBeInstanceOf(MessageEntity::class)
+            ->and($msg->caption_entities[0]->type)->toBe('bot_command');
+    });
 
-    public function testJsonSerialize(): void
-    {
-        $msg = new Message(self::$minimalData);
+    test('json serialize', function () {
+        $msg = new Message(messageTestMinimalData());
 
         $data = json_decode(json_encode($msg), true);
-        $this->assertSame(100, $data['message_id']);
-        $this->assertSame('Hello world', $data['text']);
-        $this->assertSame('Alice', $data['from']['first_name']);
-    }
 
-    public function testMissingOptionalPropertiesAreNull(): void
-    {
-        $msg = new Message(self::$minimalData);
+        expect($data['message_id'])->toBe(100)
+            ->and($data['text'])->toBe('Hello world')
+            ->and($data['from']['first_name'])->toBe('Alice');
+    });
 
-        $this->assertNull($msg->message_thread_id);
-        $this->assertNull($msg->edit_date);
-        $this->assertNull($msg->media_group_id);
-        $this->assertNull($msg->sticker);
-        $this->assertNull($msg->photo);
-        $this->assertNull($msg->reply_to_message);
-    }
-}
+    test('missing optional properties are null', function () {
+        $msg = new Message(messageTestMinimalData());
+
+        expect($msg->message_thread_id)->toBeNull()
+            ->and($msg->edit_date)->toBeNull()
+            ->and($msg->media_group_id)->toBeNull()
+            ->and($msg->sticker)->toBeNull()
+            ->and($msg->photo)->toBeNull()
+            ->and($msg->reply_to_message)->toBeNull();
+    });
+});

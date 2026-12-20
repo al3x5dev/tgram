@@ -1,52 +1,45 @@
 <?php
 
-namespace Tests\Unit\Factories;
-
+use Mk4U\TGram\Core\Entities\ForceReply;
 use Mk4U\TGram\Core\Entities\InlineKeyboardMarkup;
 use Mk4U\TGram\Core\Entities\ReplyKeyboardMarkup;
 use Mk4U\TGram\Core\Entities\ReplyKeyboardRemove;
-use Mk4U\TGram\Core\Entities\ForceReply;
 use Mk4U\TGram\Core\Factories\Keyboard;
 use Mk4U\TGram\Core\Factories\Keyboard\Inline;
-use Mk4U\TGram\Core\Factories\Keyboard\Reply;
 use Mk4U\TGram\Core\Factories\Keyboard\InlineButton;
+use Mk4U\TGram\Core\Factories\Keyboard\Reply;
 use Mk4U\TGram\Core\Factories\Keyboard\ReplyButton;
-use PHPUnit\Framework\TestCase;
 
-class KeyboardTest extends TestCase
-{
-    public function testInlineReturnsInlineInstance(): void
-    {
-        $this->assertInstanceOf(Inline::class, Keyboard::inline());
-    }
+describe('Keyboard', function () {
+    test('inline returns inline instance', function () {
+        expect(Keyboard::inline())->toBeInstanceOf(Inline::class);
+    });
 
-    public function testReplyReturnsReplyInstance(): void
-    {
-        $this->assertInstanceOf(Reply::class, Keyboard::reply());
-    }
+    test('reply returns reply instance', function () {
+        expect(Keyboard::reply())->toBeInstanceOf(Reply::class);
+    });
 
-    public function testRemoveReturnsReplyKeyboardRemove(): void
-    {
+    test('remove returns reply keyboard remove', function () {
         $result = Keyboard::remove();
-        $this->assertInstanceOf(ReplyKeyboardRemove::class, $result);
-        $this->assertTrue($result->remove_keyboard);
-    }
 
-    public function testForceReplyReturnsForceReply(): void
-    {
+        expect($result)->toBeInstanceOf(ReplyKeyboardRemove::class)
+            ->and($result->remove_keyboard)->toBeTrue();
+    });
+
+    test('force reply returns force reply', function () {
         $result = Keyboard::forceReply();
-        $this->assertInstanceOf(ForceReply::class, $result);
-        $this->assertTrue($result->force_reply);
-    }
 
-    public function testForceReplyWithPlaceholder(): void
-    {
+        expect($result)->toBeInstanceOf(ForceReply::class)
+            ->and($result->force_reply)->toBeTrue();
+    });
+
+    test('force reply with placeholder', function () {
         $result = Keyboard::forceReply(false, 'Type here...');
-        $this->assertSame('Type here...', $result->input_field_placeholder);
-    }
 
-    public function testInlineBuildReturnsMarkup(): void
-    {
+        expect($result->input_field_placeholder)->toBe('Type here...');
+    });
+
+    test('inline build returns markup', function () {
         $keyboard = Keyboard::inline()
             ->row(
                 InlineButton::make('Yes')->callback('yes'),
@@ -54,23 +47,21 @@ class KeyboardTest extends TestCase
             )
             ->build();
 
-        $this->assertInstanceOf(InlineKeyboardMarkup::class, $keyboard);
-        $this->assertNotNull($keyboard->inline_keyboard);
-        $this->assertIsArray($keyboard->inline_keyboard);
-    }
+        expect($keyboard)->toBeInstanceOf(InlineKeyboardMarkup::class)
+            ->and($keyboard->inline_keyboard)->not->toBeNull()
+            ->and($keyboard->inline_keyboard)->toBeArray();
+    });
 
-    public function testInlineMultipleRows(): void
-    {
+    test('inline multiple rows', function () {
         $keyboard = Keyboard::inline()
             ->row(InlineButton::make('Row1')->callback('r1'))
             ->row(InlineButton::make('Row2')->callback('r2'))
             ->build();
 
-        $this->assertCount(2, $keyboard->inline_keyboard);
-    }
+        expect($keyboard->inline_keyboard)->toHaveCount(2);
+    });
 
-    public function testReplyBuildReturnsMarkup(): void
-    {
+    test('reply build returns markup', function () {
         $keyboard = Keyboard::reply()
             ->row(
                 ReplyButton::make('Option 1'),
@@ -78,12 +69,11 @@ class KeyboardTest extends TestCase
             )
             ->build();
 
-        $this->assertInstanceOf(ReplyKeyboardMarkup::class, $keyboard);
-        $this->assertNotNull($keyboard->keyboard);
-    }
+        expect($keyboard)->toBeInstanceOf(ReplyKeyboardMarkup::class)
+            ->and($keyboard->keyboard)->not->toBeNull();
+    });
 
-    public function testReplyWithOptions(): void
-    {
+    test('reply with options', function () {
         $keyboard = Keyboard::reply()
             ->persistent()
             ->resize()
@@ -92,10 +82,10 @@ class KeyboardTest extends TestCase
             ->selective()
             ->build();
 
-        $this->assertTrue($keyboard->is_persistent);
-        $this->assertTrue($keyboard->resize_keyboard);
-        $this->assertTrue($keyboard->one_time_keyboard);
-        $this->assertSame('Choose...', $keyboard->input_field_placeholder);
-        $this->assertTrue($keyboard->selective);
-    }
-}
+        expect($keyboard->is_persistent)->toBeTrue()
+            ->and($keyboard->resize_keyboard)->toBeTrue()
+            ->and($keyboard->one_time_keyboard)->toBeTrue()
+            ->and($keyboard->input_field_placeholder)->toBe('Choose...')
+            ->and($keyboard->selective)->toBeTrue();
+    });
+});

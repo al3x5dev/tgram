@@ -1,16 +1,11 @@
 <?php
 
-namespace Tests\Unit\Core\Entities;
-
 use Mk4U\TGram\Core\Entities\InlineQuery;
 use Mk4U\TGram\Core\Entities\Location;
 use Mk4U\TGram\Core\Entities\User;
-use PHPUnit\Framework\TestCase;
 
-class InlineQueryTest extends TestCase
-{
-    public function testBasicProperties(): void
-    {
+describe('InlineQuery', function () {
+    test('basic properties', function () {
         $iq = new InlineQuery([
             'id' => 'iq123',
             'from' => [
@@ -22,13 +17,12 @@ class InlineQueryTest extends TestCase
             'offset' => '',
         ]);
 
-        $this->assertSame('iq123', $iq->id);
-        $this->assertSame('pizza near me', $iq->query);
-        $this->assertSame('', $iq->offset);
-    }
+        expect($iq->id)->toBe('iq123')
+            ->and($iq->query)->toBe('pizza near me')
+            ->and($iq->offset)->toBe('');
+    });
 
-    public function testFromIsHydratedAsUser(): void
-    {
+    test('from is hydrated as user', function () {
         $iq = new InlineQuery([
             'id' => 'iq1',
             'from' => [
@@ -41,13 +35,12 @@ class InlineQueryTest extends TestCase
             'offset' => '0',
         ]);
 
-        $this->assertInstanceOf(User::class, $iq->from);
-        $this->assertSame(42, $iq->from->id);
-        $this->assertSame('Bob', $iq->from->first_name);
-    }
+        expect($iq->from)->toBeInstanceOf(User::class)
+            ->and($iq->from->id)->toBe(42)
+            ->and($iq->from->first_name)->toBe('Bob');
+    });
 
-    public function testLocationIsHydrated(): void
-    {
+    test('location is hydrated', function () {
         $iq = new InlineQuery([
             'id' => 'iq1',
             'from' => ['id' => 1, 'first_name' => 'A'],
@@ -59,13 +52,12 @@ class InlineQueryTest extends TestCase
             ],
         ]);
 
-        $this->assertInstanceOf(Location::class, $iq->location);
-        $this->assertEqualsWithDelta(40.7128, $iq->location->latitude, 0.0001);
-        $this->assertEqualsWithDelta(-74.0060, $iq->location->longitude, 0.0001);
-    }
+        expect($iq->location)->toBeInstanceOf(Location::class)
+            ->and(abs(40.7128 - $iq->location->latitude))->toBeLessThan(0.0001)
+            ->and(abs(-74.0060 - $iq->location->longitude))->toBeLessThan(0.0001);
+    });
 
-    public function testChatType(): void
-    {
+    test('chat type', function () {
         $iq = new InlineQuery([
             'id' => 'iq1',
             'from' => ['id' => 1, 'first_name' => 'A'],
@@ -74,11 +66,10 @@ class InlineQueryTest extends TestCase
             'chat_type' => 'group',
         ]);
 
-        $this->assertSame('group', $iq->chat_type);
-    }
+        expect($iq->chat_type)->toBe('group');
+    });
 
-    public function testOptionalPropertiesAreNull(): void
-    {
+    test('optional properties are null', function () {
         $iq = new InlineQuery([
             'id' => 'iq1',
             'from' => ['id' => 1, 'first_name' => 'A'],
@@ -86,12 +77,11 @@ class InlineQueryTest extends TestCase
             'offset' => '',
         ]);
 
-        $this->assertNull($iq->location);
-        $this->assertNull($iq->chat_type);
-    }
+        expect($iq->location)->toBeNull()
+            ->and($iq->chat_type)->toBeNull();
+    });
 
-    public function testJsonSerialize(): void
-    {
+    test('json serialize', function () {
         $iq = new InlineQuery([
             'id' => 'iq1',
             'from' => ['id' => 1, 'first_name' => 'A'],
@@ -100,12 +90,12 @@ class InlineQueryTest extends TestCase
         ]);
 
         $data = json_decode(json_encode($iq), true);
-        $this->assertSame('iq1', $data['id']);
-        $this->assertSame('test query', $data['query']);
-    }
 
-    public function testHasProperty(): void
-    {
+        expect($data['id'])->toBe('iq1')
+            ->and($data['query'])->toBe('test query');
+    });
+
+    test('has property', function () {
         $iq = new InlineQuery([
             'id' => 'iq1',
             'from' => ['id' => 1, 'first_name' => 'A'],
@@ -113,9 +103,9 @@ class InlineQueryTest extends TestCase
             'offset' => '',
         ]);
 
-        $this->assertTrue($iq->hasProperty('id'));
-        $this->assertTrue($iq->hasProperty('from'));
-        $this->assertTrue($iq->hasProperty('query'));
-        $this->assertFalse($iq->hasProperty('nonexistent'));
-    }
-}
+        expect($iq->hasProperty('id'))->toBeTrue()
+            ->and($iq->hasProperty('from'))->toBeTrue()
+            ->and($iq->hasProperty('query'))->toBeTrue()
+            ->and($iq->hasProperty('nonexistent'))->toBeFalse();
+    });
+});

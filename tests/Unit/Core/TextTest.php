@@ -1,152 +1,139 @@
 <?php
 
-namespace Tests\Unit\Core;
-
 use Mk4U\TGram\Config;
 use Mk4U\TGram\Core\Text;
-use PHPUnit\Framework\TestCase;
 
-class TextTest extends TestCase
-{
-    protected function setUp(): void
-    {
-        $reflection = new \ReflectionClass(Config::class);
-        $reflection->setStaticPropertyValue('init', null);
-        $reflection->setStaticPropertyValue('cfg', []);
+beforeEach(function () {
+    resetTgramConfig([
+        'token' => '1234567890:ABCdefGHIjklMNOpqrsTUVwxyz',
+        'abs_path' => '/tmp',
+        'parse_mode' => 'HTML',
+    ]);
+});
 
-        Config::init([
-            'token' => '1234567890:ABCdefGHIjklMNOpqrsTUVwxyz',
-            'abs_path' => '/tmp',
-            'parse_mode' => 'HTML',
-        ]);
-    }
+describe('Text', function () {
+    test('bold HTML', function () {
+        expect(Text::bold('hello'))->toBe('<b>hello</b>');
+    });
 
-    public function testBoldHtml(): void
-    {
-        $this->assertSame('<b>hello</b>', Text::bold('hello'));
-    }
-
-    public function testBoldMarkdown(): void
-    {
+    test('bold Markdown', function () {
         Config::set('parse_mode', 'MarkdownV2');
-        $this->assertSame('*hello*', Text::bold('hello'));
-    }
 
-    public function testItalicHtml(): void
-    {
-        $this->assertSame('<i>hello</i>', Text::italic('hello'));
-    }
+        expect(Text::bold('hello'))->toBe('*hello*');
+    });
 
-    public function testItalicMarkdown(): void
-    {
+    test('italic HTML', function () {
+        expect(Text::italic('hello'))->toBe('<i>hello</i>');
+    });
+
+    test('italic Markdown', function () {
         Config::set('parse_mode', 'MarkdownV2');
-        $this->assertSame('_hello_', Text::italic('hello'));
-    }
 
-    public function testUnderlineHtml(): void
-    {
-        $this->assertSame('<u>hello</u>', Text::underline('hello'));
-    }
+        expect(Text::italic('hello'))->toBe('_hello_');
+    });
 
-    public function testUnderlineMarkdown(): void
-    {
+    test('underline HTML', function () {
+        expect(Text::underline('hello'))->toBe('<u>hello</u>');
+    });
+
+    test('underline Markdown', function () {
         Config::set('parse_mode', 'MarkdownV2');
-        $this->assertSame('__hello__', Text::underline('hello'));
-    }
 
-    public function testStrikethroughHtml(): void
-    {
-        $this->assertSame('<s>hello</s>', Text::strikethrough('hello'));
-    }
+        expect(Text::underline('hello'))->toBe('__hello__');
+    });
 
-    public function testStrikethroughMarkdown(): void
-    {
+    test('strikethrough HTML', function () {
+        expect(Text::strikethrough('hello'))->toBe('<s>hello</s>');
+    });
+
+    test('strikethrough Markdown', function () {
         Config::set('parse_mode', 'MarkdownV2');
-        $this->assertSame('~hello~', Text::strikethrough('hello'));
-    }
 
-    public function testSpoilerHtml(): void
-    {
-        $this->assertSame('<tg-spoiler>secret</tg-spoiler>', Text::spoiler('secret'));
-    }
+        expect(Text::strikethrough('hello'))->toBe('~hello~');
+    });
 
-    public function testSpoilerMarkdown(): void
-    {
+    test('spoiler HTML', function () {
+        expect(Text::spoiler('secret'))->toBe('<tg-spoiler>secret</tg-spoiler>');
+    });
+
+    test('spoiler Markdown', function () {
         Config::set('parse_mode', 'MarkdownV2');
-        $this->assertSame('||secret||', Text::spoiler('secret'));
-    }
 
-    public function testLinkHtml(): void
-    {
+        expect(Text::spoiler('secret'))->toBe('||secret||');
+    });
+
+    test('link HTML', function () {
         $result = Text::link('click here', 'https://example.com');
-        $this->assertSame('<a href="https://example.com">click here</a>', $result);
-    }
 
-    public function testLinkMarkdown(): void
-    {
+        expect($result)->toBe('<a href="https://example.com">click here</a>');
+    });
+
+    test('link Markdown', function () {
         Config::set('parse_mode', 'MarkdownV2');
-        $result = Text::link('click here', 'https://example.com');
-        $this->assertSame('[click here](https://example.com)', $result);
-    }
 
-    public function testMention(): void
-    {
+        $result = Text::link('click here', 'https://example.com');
+
+        expect($result)->toBe('[click here](https://example.com)');
+    });
+
+    test('mention', function () {
         $result = Text::mention('John', 123456);
-        $this->assertSame('<a href="tg://user?id=123456">John</a>', $result);
-    }
 
-    public function testInlineCodeHtml(): void
-    {
+        expect($result)->toBe('<a href="tg://user?id=123456">John</a>');
+    });
+
+    test('inline code HTML', function () {
         $result = Text::inlineCode('echo "hi"');
-        $this->assertSame('<code>echo &quot;hi&quot;</code>', $result);
-    }
 
-    public function testInlineCodeMarkdown(): void
-    {
+        expect($result)->toBe('<code>echo &quot;hi&quot;</code>');
+    });
+
+    test('inline code Markdown', function () {
         Config::set('parse_mode', 'MarkdownV2');
-        $result = Text::inlineCode('echo "hi"');
-        $this->assertSame('`echo "hi"`', $result);
-    }
 
-    public function testCodeBlockHtml(): void
-    {
+        $result = Text::inlineCode('echo "hi"');
+
+        expect($result)->toBe('`echo "hi"`');
+    });
+
+    test('code block HTML', function () {
         $result = Text::codeBlock('echo "hi"', 'php');
-        $this->assertSame('<pre><code class="language-php">echo &quot;hi&quot;</code></pre>', $result);
-    }
 
-    public function testCodeBlockWithoutLanguage(): void
-    {
+        expect($result)->toBe('<pre><code class="language-php">echo &quot;hi&quot;</code></pre>');
+    });
+
+    test('code block without language', function () {
         $result = Text::codeBlock('hello');
-        $this->assertSame('<pre>hello</pre>', $result);
-    }
 
-    public function testCodeBlockMarkdown(): void
-    {
+        expect($result)->toBe('<pre>hello</pre>');
+    });
+
+    test('code block Markdown', function () {
         Config::set('parse_mode', 'MarkdownV2');
+
         $result = Text::codeBlock('hello', 'php');
-        $this->assertSame("```php\nhello\n```", $result);
-    }
 
-    public function testBlockQuoteHtml(): void
-    {
-        $this->assertSame('<blockquote>quoted</blockquote>', Text::blockQuote('quoted'));
-    }
+        expect($result)->toBe("```php\nhello\n```");
+    });
 
-    public function testBlockQuoteMarkdown(): void
-    {
+    test('block quote HTML', function () {
+        expect(Text::blockQuote('quoted'))->toBe('<blockquote>quoted</blockquote>');
+    });
+
+    test('block quote Markdown', function () {
         Config::set('parse_mode', 'MarkdownV2');
-        $this->assertSame('> quoted', Text::blockQuote('quoted'));
-    }
 
-    public function testExpandableBlockQuoteHtml(): void
-    {
-        $this->assertSame('<blockquote expandable>expand</blockquote>', Text::expandableBlockQuote('expand'));
-    }
+        expect(Text::blockQuote('quoted'))->toBe('> quoted');
+    });
 
-    public function testSanitizeHtmlEntities(): void
-    {
+    test('expandable block quote HTML', function () {
+        expect(Text::expandableBlockQuote('expand'))->toBe('<blockquote expandable>expand</blockquote>');
+    });
+
+    test('sanitize HTML entities', function () {
         $result = Text::link('<script>alert("xss")</script>', 'https://example.com');
-        $this->assertStringNotContainsString('<script>', $result);
-        $this->assertStringContainsString('&lt;', $result);
-    }
-}
+
+        expect($result)->not->toContain('<script>')
+            ->and($result)->toContain('&lt;');
+    });
+});

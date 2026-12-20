@@ -1,98 +1,86 @@
 <?php
 
-namespace Tests\Unit\Factories;
-
 use Mk4U\TGram\Core\Entities\InputRichMessage;
 use Mk4U\TGram\Core\Factories\Rich;
 use Mk4U\TGram\Core\Factories\RichMessage;
-use PHPUnit\Framework\TestCase;
 
-class RichMessageTest extends TestCase
-{
-    public function testMakeReturnsSelf(): void
-    {
+describe('RichMessage', function () {
+    test('make returns self', function () {
         $msg = RichMessage::make();
-        $this->assertInstanceOf(RichMessage::class, $msg);
-    }
 
-    public function testBuildReturnsInputRichMessage(): void
-    {
+        expect($msg)->toBeInstanceOf(RichMessage::class);
+    });
+
+    test('build returns input rich message', function () {
         $msg = RichMessage::make()->build();
-        $this->assertInstanceOf(InputRichMessage::class, $msg);
-    }
 
-    public function testBlockAddsBlock(): void
-    {
+        expect($msg)->toBeInstanceOf(InputRichMessage::class);
+    });
+
+    test('block adds block', function () {
         $msg = RichMessage::make()
             ->block(Rich\Block::paragraph('Hello'))
             ->build();
 
-        $this->assertNotNull($msg->blocks);
-        $this->assertIsArray($msg->blocks);
-        $this->assertCount(1, $msg->blocks);
-    }
+        expect($msg->blocks)->not->toBeNull()
+            ->and($msg->blocks)->toBeArray()
+            ->and($msg->blocks)->toHaveCount(1);
+    });
 
-    public function testMultipleBlocks(): void
-    {
+    test('multiple blocks', function () {
         $msg = RichMessage::make()
             ->block(Rich\Block::paragraph('First'))
             ->block(Rich\Block::heading('Second', 2))
             ->block(Rich\Block::divider())
             ->build();
 
-        $this->assertCount(3, $msg->blocks);
-    }
+        expect($msg->blocks)->toHaveCount(3);
+    });
 
-    public function testHtmlOption(): void
-    {
+    test('HTML option', function () {
         $msg = RichMessage::make()
             ->html('<b>Bold</b>')
             ->build();
 
-        $this->assertSame('<b>Bold</b>', $msg->html);
-    }
+        expect($msg->html)->toBe('<b>Bold</b>');
+    });
 
-    public function testMarkdownOption(): void
-    {
+    test('markdown option', function () {
         $msg = RichMessage::make()
             ->markdown('**Bold**')
             ->build();
 
-        $this->assertSame('**Bold**', $msg->markdown);
-    }
+        expect($msg->markdown)->toBe('**Bold**');
+    });
 
-    public function testRtlOption(): void
-    {
+    test('RTL option', function () {
         $msg = RichMessage::make()
             ->rtl()
             ->build();
 
-        $this->assertTrue($msg->is_rtl);
-    }
+        expect($msg->is_rtl)->toBeTrue();
+    });
 
-    public function testRtlDisable(): void
-    {
+    test('RTL disable', function () {
         $msg = RichMessage::make()
             ->rtl(true)
             ->rtl(false)
             ->build();
 
-        $this->assertFalse($msg->is_rtl);
-    }
+        expect($msg->is_rtl)->toBeFalse();
+    });
 
-    public function testFluentInterface(): void
-    {
+    test('fluent interface', function () {
         $result = RichMessage::make()
             ->block(Rich\Block::paragraph('test'))
             ->html('<p>test</p>')
             ->markdown('test')
             ->rtl();
 
-        $this->assertInstanceOf(RichMessage::class, $result);
-    }
+        expect($result)->toBeInstanceOf(RichMessage::class);
+    });
 
-    public function testCombinedOptions(): void
-    {
+    test('combined options', function () {
         $msg = RichMessage::make()
             ->block(Rich\Block::paragraph('Hello'))
             ->block(Rich\Block::heading('Title'))
@@ -101,85 +89,77 @@ class RichMessageTest extends TestCase
             ->rtl()
             ->build();
 
-        $this->assertCount(2, $msg->blocks);
-        $this->assertSame('<b>Hello</b>', $msg->html);
-        $this->assertSame('**Hello**', $msg->markdown);
-        $this->assertTrue($msg->is_rtl);
-    }
+        expect($msg->blocks)->toHaveCount(2)
+            ->and($msg->html)->toBe('<b>Hello</b>')
+            ->and($msg->markdown)->toBe('**Hello**')
+            ->and($msg->is_rtl)->toBeTrue();
+    });
 
-    public function testEmptyBuild(): void
-    {
+    test('empty build', function () {
         $msg = RichMessage::make()->build();
 
-        $this->assertInstanceOf(InputRichMessage::class, $msg);
-        $this->assertNull($msg->blocks);
-        $this->assertNull($msg->html);
-        $this->assertNull($msg->markdown);
-    }
+        expect($msg)->toBeInstanceOf(InputRichMessage::class)
+            ->and($msg->blocks)->toBeNull()
+            ->and($msg->html)->toBeNull()
+            ->and($msg->markdown)->toBeNull();
+    });
 
-    public function testButtonMake(): void
-    {
+    test('button make', function () {
         $btn = Rich\Button::make('Click me')->build();
 
-        $this->assertInstanceOf(\Mk4U\TGram\Core\Entities\RichMessageButton::class, $btn);
-        $this->assertSame('Click me', $btn->text);
-    }
+        expect($btn)->toBeInstanceOf(\Mk4U\TGram\Core\Entities\RichMessageButton::class)
+            ->and($btn->text)->toBe('Click me');
+    });
 
-    public function testButtonUrl(): void
-    {
+    test('button URL', function () {
         $btn = Rich\Button::make('Visit')
             ->url('https://example.com')
             ->build();
 
-        $this->assertSame('https://example.com', $btn->url);
-    }
+        expect($btn->url)->toBe('https://example.com');
+    });
 
-    public function testButtonCallback(): void
-    {
+    test('button callback', function () {
         $btn = Rich\Button::make('Action')
             ->callback('do_something')
             ->build();
 
-        $this->assertSame('do_something', $btn->callback_data);
-    }
+        expect($btn->callback_data)->toBe('do_something');
+    });
 
-    public function testButtonStyle(): void
-    {
+    test('button style', function () {
         $btn = Rich\Button::make('Styled')
             ->style('primary')
             ->build();
 
-        $this->assertSame('primary', $btn->style);
-    }
+        expect($btn->style)->toBe('primary');
+    });
 
-    public function testButtonDisabled(): void
-    {
+    test('button disabled', function () {
         $btn = Rich\Button::make('Disabled')
             ->disabled()
             ->build();
 
-        $this->assertInstanceOf(\Mk4U\TGram\Core\Entities\DisabledButton::class, $btn->disabled);
-    }
+        expect($btn->disabled)->toBeInstanceOf(\Mk4U\TGram\Core\Entities\DisabledButton::class);
+    });
 
-    public function testButtonFluentChain(): void
-    {
+    test('button fluent chain', function () {
         $btn = Rich\Button::make('Chained')
             ->style('secondary')
             ->url('https://example.com');
 
-        $this->assertInstanceOf(Rich\Button::class, $btn);
-    }
+        expect($btn)->toBeInstanceOf(Rich\Button::class);
+    });
 
-    public function testButtonWithButtonsBlock(): void
-    {
+    test('button with buttons block', function () {
         $buttons = [
             Rich\Button::make('OK')->callback('confirm')->build(),
             Rich\Button::make('Cancel')->callback('cancel')->build(),
         ];
         $block = Rich\Block::buttons($buttons);
 
-        $this->assertCount(2, $block->buttons);
-        $this->assertSame('confirm', $block->buttons[0]->callback_data);
-        $this->assertSame('cancel', $block->buttons[1]->callback_data);
-    }
-}
+        expect($block->buttons)->toHaveCount(2)
+            ->and($block->buttons[0]->callback_data)->toBe('confirm')
+            ->and($block->buttons[1]->callback_data)->toBe('cancel');
+    });
+});

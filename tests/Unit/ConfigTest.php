@@ -1,32 +1,23 @@
 <?php
 
-namespace Tests\Unit;
-
 use Mk4U\TGram\Config;
 use Mk4U\TGram\Exceptions\BotException;
-use PHPUnit\Framework\TestCase;
 
-class ConfigTest extends TestCase
-{
-    protected function setUp(): void
-    {
-        $reflection = new \ReflectionClass(Config::class);
-        $reflection->setStaticPropertyValue('init', null);
-        $reflection->setStaticPropertyValue('cfg', []);
-    }
+beforeEach(function () {
+    resetTgramConfig();
+});
 
-    public function testInitWithValidConfig(): void
-    {
+describe('Config', function () {
+    test('init with valid config', function () {
         $result = Config::init([
             'token' => '1234567890:ABCdefGHIjklMNOpqrsTUVwxyz',
             'abs_path' => '/tmp',
         ]);
 
-        $this->assertInstanceOf(Config::class, $result);
-    }
+        expect($result)->toBeInstanceOf(Config::class);
+    });
 
-    public function testInitReturnsSameInstance(): void
-    {
+    test('init returns same instance', function () {
         $config = Config::init([
             'token' => '1234567890:ABCdefGHIjklMNOpqrsTUVwxyz',
             'abs_path' => '/tmp',
@@ -37,81 +28,68 @@ class ConfigTest extends TestCase
             'abs_path' => '/other',
         ]);
 
-        $this->assertSame($config, $result);
-    }
+        expect($result)->toBe($config);
+    });
 
-    public function testInitThrowsOnMissingToken(): void
-    {
-        $this->expectException(BotException::class);
-        $this->expectExceptionMessage('Token not defined!');
+    test('init throws on missing token', function () {
+        expect(fn () => Config::init(['abs_path' => '/tmp']))
+            ->toThrow(BotException::class, 'Token not defined!');
+    });
 
-        Config::init(['abs_path' => '/tmp']);
-    }
-
-    public function testInitThrowsOnInvalidToken(): void
-    {
-        $this->expectException(BotException::class);
-        $this->expectExceptionMessage('Invalid Token!');
-
-        Config::init([
+    test('init throws on invalid token', function () {
+        expect(fn () => Config::init([
             'token' => 'not-a-valid-token',
             'abs_path' => '/tmp',
-        ]);
-    }
+        ]))->toThrow(BotException::class, 'Invalid Token!');
+    });
 
-    public function testGetReturnsValue(): void
-    {
+    test('get returns value', function () {
         Config::init([
             'token' => '1234567890:ABCdefGHIjklMNOpqrsTUVwxyz',
             'abs_path' => '/tmp',
             'parse_mode' => 'MarkdownV2',
         ]);
 
-        $this->assertSame('MarkdownV2', Config::get('parse_mode'));
-    }
+        expect(Config::get('parse_mode'))->toBe('MarkdownV2');
+    });
 
-    public function testGetReturnsDefaultForMissing(): void
-    {
+    test('get returns default for missing', function () {
         Config::init([
             'token' => '1234567890:ABCdefGHIjklMNOpqrsTUVwxyz',
             'abs_path' => '/tmp',
         ]);
 
-        $this->assertSame('fallback', Config::get('nonexistent', 'fallback'));
-    }
+        expect(Config::get('nonexistent', 'fallback'))->toBe('fallback');
+    });
 
-    public function testGetReturnsNullForMissingWithoutDefault(): void
-    {
+    test('get returns null for missing without default', function () {
         Config::init([
             'token' => '1234567890:ABCdefGHIjklMNOpqrsTUVwxyz',
             'abs_path' => '/tmp',
         ]);
 
-        $this->assertNull(Config::get('nonexistent'));
-    }
+        expect(Config::get('nonexistent'))->toBeNull();
+    });
 
-    public function testHasReturnsTrueForExistingKey(): void
-    {
+    test('has returns true for existing key', function () {
         Config::init([
             'token' => '1234567890:ABCdefGHIjklMNOpqrsTUVwxyz',
             'abs_path' => '/tmp',
         ]);
 
-        $this->assertTrue(Config::has('token'));
-    }
+        expect(Config::has('token'))->toBeTrue();
+    });
 
-    public function testHasReturnsFalseForMissingKey(): void
-    {
+    test('has returns false for missing key', function () {
         Config::init([
             'token' => '1234567890:ABCdefGHIjklMNOpqrsTUVwxyz',
             'abs_path' => '/tmp',
         ]);
 
-        $this->assertFalse(Config::has('nonexistent'));
-    }
+        expect(Config::has('nonexistent'))->toBeFalse();
+    });
 
-    public function testSetUpdatesExistingKey(): void
-    {
+    test('set updates existing key', function () {
         Config::init([
             'token' => '1234567890:ABCdefGHIjklMNOpqrsTUVwxyz',
             'abs_path' => '/tmp',
@@ -120,70 +98,63 @@ class ConfigTest extends TestCase
 
         Config::set('parse_mode', 'MarkdownV2');
 
-        $this->assertSame('MarkdownV2', Config::get('parse_mode'));
-    }
+        expect(Config::get('parse_mode'))->toBe('MarkdownV2');
+    });
 
-    public function testSetThrowsOnMissingKey(): void
-    {
-        $this->expectException(BotException::class);
-
+    test('set throws on missing key', function () {
         Config::init([
             'token' => '1234567890:ABCdefGHIjklMNOpqrsTUVwxyz',
             'abs_path' => '/tmp',
         ]);
 
-        Config::set('nonexistent', 'value');
-    }
+        expect(fn () => Config::set('nonexistent', 'value'))
+            ->toThrow(BotException::class, 'Parameter not found: nonexistent');
+    });
 
-    public function testDefaultParseModeIsHtml(): void
-    {
+    test('default parse mode is HTML', function () {
         Config::init([
             'token' => '1234567890:ABCdefGHIjklMNOpqrsTUVwxyz',
             'abs_path' => '/tmp',
         ]);
 
-        $this->assertSame('HTML', Config::get('parse_mode'));
-    }
+        expect(Config::get('parse_mode'))->toBe('HTML');
+    });
 
-    public function testDefaultDebugIsFalse(): void
-    {
+    test('default debug is false', function () {
         Config::init([
             'token' => '1234567890:ABCdefGHIjklMNOpqrsTUVwxyz',
             'abs_path' => '/tmp',
         ]);
 
-        $this->assertFalse(Config::get('debug'));
-    }
+        expect(Config::get('debug'))->toBeFalse();
+    });
 
-    public function testSecretTokenReturnsMd5Hash(): void
-    {
+    test('secret token returns MD5 hash', function () {
         Config::init([
             'token' => '1234567890:ABCdefGHIjklMNOpqrsTUVwxyz',
             'secret' => 'MiSecreto123',
             'abs_path' => '/tmp',
         ]);
 
-        $this->assertSame(md5('MiSecreto123'), Config::secretToken());
-    }
+        expect(Config::secretToken())->toBe(md5('MiSecreto123'));
+    });
 
-    public function testSecretTokenReturnsNullWhenNotConfigured(): void
-    {
+    test('secret token returns null when not configured', function () {
         Config::init([
             'token' => '1234567890:ABCdefGHIjklMNOpqrsTUVwxyz',
             'abs_path' => '/tmp',
         ]);
 
-        $this->assertNull(Config::secretToken());
-    }
+        expect(Config::secretToken())->toBeNull();
+    });
 
-    public function testSecretTokenReturnsNullForEmptySecret(): void
-    {
+    test('secret token returns null for empty secret', function () {
         Config::init([
             'token' => '1234567890:ABCdefGHIjklMNOpqrsTUVwxyz',
             'secret' => '',
             'abs_path' => '/tmp',
         ]);
 
-        $this->assertNull(Config::secretToken());
-    }
-}
+        expect(Config::secretToken())->toBeNull();
+    });
+});

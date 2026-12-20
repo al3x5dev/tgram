@@ -1,23 +1,17 @@
 <?php
 
-namespace Tests\Unit\Attributes;
-
 use Mk4U\TGram\Attributes\Command;
-use PHPUnit\Framework\TestCase;
 
-class CommandAttributeTest extends TestCase
-{
-    public function testGetNameReturnsCommandName(): void
-    {
+describe('CommandAttribute', function () {
+    test('getName returns the command name', function () {
         $attr = new Command('/start');
 
-        $this->assertSame('/start', $attr->getName());
-    }
+        expect($attr->getName())->toBe('/start');
+    });
 
-    public function testGetNameWithComplexCommand(): void
-    {
+    test('getName with a complex command', function () {
         $attr = new Command('/settings_admin');
 
-        $this->assertSame('/settings_admin', $attr->getName());
-    }
-}
+        expect($attr->getName())->toBe('/settings_admin');
+    });
+});

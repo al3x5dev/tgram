@@ -1,7 +1,5 @@
 <?php
 
-namespace Tests\Unit\Factories;
-
 use Mk4U\TGram\Core\Entities\InputRichBlock;
 use Mk4U\TGram\Core\Entities\InputRichBlockAnchor;
 use Mk4U\TGram\Core\Entities\InputRichBlockAnimation;
@@ -28,237 +26,212 @@ use Mk4U\TGram\Core\Entities\InputRichBlockVideo;
 use Mk4U\TGram\Core\Entities\InputRichBlockVoiceNote;
 use Mk4U\TGram\Core\Factories\Rich\Block;
 use Mk4U\TGram\Core\Factories\Rich\Button;
-use PHPUnit\Framework\TestCase;
 
-class BlockTest extends TestCase
-{
-    public function testParagraph(): void
-    {
+describe('Block', function () {
+    test('paragraph', function () {
         $block = Block::paragraph('Hello world');
 
-        $this->assertInstanceOf(InputRichBlockParagraph::class, $block);
-        $this->assertSame(InputRichBlock::TYPE_PARAGRAPH, $block->type);
-        $this->assertSame('Hello world', $block->text);
-    }
+        expect($block)->toBeInstanceOf(InputRichBlockParagraph::class)
+            ->and($block->type)->toBe(InputRichBlock::TYPE_PARAGRAPH)
+            ->and($block->text)->toBe('Hello world');
+    });
 
-    public function testHeading(): void
-    {
+    test('heading', function () {
         $block = Block::heading('Title', 2);
 
-        $this->assertInstanceOf(InputRichBlockSectionHeading::class, $block);
-        $this->assertSame(InputRichBlock::TYPE_HEADING, $block->type);
-        $this->assertSame('Title', $block->text);
-        $this->assertSame(2, $block->size);
-    }
+        expect($block)->toBeInstanceOf(InputRichBlockSectionHeading::class)
+            ->and($block->type)->toBe(InputRichBlock::TYPE_HEADING)
+            ->and($block->text)->toBe('Title')
+            ->and($block->size)->toBe(2);
+    });
 
-    public function testHeadingDefaultSize(): void
-    {
+    test('heading default size', function () {
         $block = Block::heading('Title');
 
-        $this->assertSame(1, $block->size);
-    }
+        expect($block->size)->toBe(1);
+    });
 
-    public function testPreformatted(): void
-    {
+    test('preformatted', function () {
         $block = Block::preformatted('echo "hello"', 'php');
 
-        $this->assertInstanceOf(InputRichBlockPreformatted::class, $block);
-        $this->assertSame(InputRichBlock::TYPE_PREFORMATTED, $block->type);
-        $this->assertSame('echo "hello"', $block->text);
-        $this->assertSame('php', $block->language);
-    }
+        expect($block)->toBeInstanceOf(InputRichBlockPreformatted::class)
+            ->and($block->type)->toBe(InputRichBlock::TYPE_PREFORMATTED)
+            ->and($block->text)->toBe('echo "hello"')
+            ->and($block->language)->toBe('php');
+    });
 
-    public function testPreformattedWithoutLanguage(): void
-    {
+    test('preformatted without language', function () {
         $block = Block::preformatted('code here');
 
-        $this->assertSame('code here', $block->text);
-        $this->assertNull($block->language);
-    }
+        expect($block->text)->toBe('code here')
+            ->and($block->language)->toBeNull();
+    });
 
-    public function testFooter(): void
-    {
+    test('footer', function () {
         $block = Block::footer('Footer text');
 
-        $this->assertInstanceOf(InputRichBlockFooter::class, $block);
-        $this->assertSame(InputRichBlock::TYPE_FOOTER, $block->type);
-        $this->assertSame('Footer text', $block->text);
-    }
+        expect($block)->toBeInstanceOf(InputRichBlockFooter::class)
+            ->and($block->type)->toBe(InputRichBlock::TYPE_FOOTER)
+            ->and($block->text)->toBe('Footer text');
+    });
 
-    public function testDivider(): void
-    {
+    test('divider', function () {
         $block = Block::divider();
 
-        $this->assertInstanceOf(InputRichBlockDivider::class, $block);
-        $this->assertSame(InputRichBlock::TYPE_DIVIDER, $block->type);
-    }
+        expect($block)->toBeInstanceOf(InputRichBlockDivider::class)
+            ->and($block->type)->toBe(InputRichBlock::TYPE_DIVIDER);
+    });
 
-    public function testThinking(): void
-    {
+    test('thinking', function () {
         $block = Block::thinking('Thinking...');
 
-        $this->assertInstanceOf(InputRichBlockThinking::class, $block);
-        $this->assertSame(InputRichBlock::TYPE_THINKING, $block->type);
-        $this->assertSame('Thinking...', $block->text);
-    }
+        expect($block)->toBeInstanceOf(InputRichBlockThinking::class)
+            ->and($block->type)->toBe(InputRichBlock::TYPE_THINKING)
+            ->and($block->text)->toBe('Thinking...');
+    });
 
-    public function testBlockQuote(): void
-    {
+    test('block quote', function () {
         $inner = [Block::paragraph('Quoted text')];
         $block = Block::blockQuote($inner, 'Author');
 
-        $this->assertInstanceOf(InputRichBlockBlockQuotation::class, $block);
-        $this->assertSame(InputRichBlock::TYPE_BLOCK_QUOTATION, $block->type);
-        $this->assertSame('Author', $block->credit);
-    }
+        expect($block)->toBeInstanceOf(InputRichBlockBlockQuotation::class)
+            ->and($block->type)->toBe(InputRichBlock::TYPE_BLOCK_QUOTATION)
+            ->and($block->credit)->toBe('Author');
+    });
 
-    public function testBlockQuoteWithoutCredit(): void
-    {
+    test('block quote without credit', function () {
         $block = Block::blockQuote([Block::paragraph('text')]);
 
-        $this->assertNull($block->credit);
-    }
+        expect($block->credit)->toBeNull();
+    });
 
-    public function testPullQuote(): void
-    {
+    test('pull quote', function () {
         $block = Block::pullQuote('Important quote', 'Source');
 
-        $this->assertInstanceOf(InputRichBlockPullQuotation::class, $block);
-        $this->assertSame(InputRichBlock::TYPE_PULL_QUOTATION, $block->type);
-        $this->assertSame('Important quote', $block->text);
-        $this->assertSame('Source', $block->credit);
-    }
+        expect($block)->toBeInstanceOf(InputRichBlockPullQuotation::class)
+            ->and($block->type)->toBe(InputRichBlock::TYPE_PULL_QUOTATION)
+            ->and($block->text)->toBe('Important quote')
+            ->and($block->credit)->toBe('Source');
+    });
 
-    public function testPhoto(): void
-    {
+    test('photo', function () {
         $block = Block::photo('file_id_123', 'Caption text', 'Photo credit');
 
-        $this->assertInstanceOf(InputRichBlockPhoto::class, $block);
-        $this->assertSame(InputRichBlock::TYPE_PHOTO, $block->type);
-        $this->assertNotNull($block->photo);
-        $this->assertSame('file_id_123', $block->photo->media);
-        $this->assertNotNull($block->caption);
-        $this->assertSame('Caption text', $block->caption->text);
-        $this->assertSame('Photo credit', $block->caption->credit);
-    }
+        expect($block)->toBeInstanceOf(InputRichBlockPhoto::class)
+            ->and($block->type)->toBe(InputRichBlock::TYPE_PHOTO)
+            ->and($block->photo)->not->toBeNull()
+            ->and($block->photo->media)->toBe('file_id_123')
+            ->and($block->caption)->not->toBeNull()
+            ->and($block->caption->text)->toBe('Caption text')
+            ->and($block->caption->credit)->toBe('Photo credit');
+    });
 
-    public function testPhotoWithoutCaption(): void
-    {
+    test('photo without caption', function () {
         $block = Block::photo('file_id_456');
 
-        $this->assertSame(InputRichBlock::TYPE_PHOTO, $block->type);
-        $this->assertNull($block->caption);
-    }
+        expect($block->type)->toBe(InputRichBlock::TYPE_PHOTO)
+            ->and($block->caption)->toBeNull();
+    });
 
-    public function testVideo(): void
-    {
+    test('video', function () {
         $block = Block::video('video_file_id', 'Video caption', 'Video credit');
 
-        $this->assertInstanceOf(InputRichBlockVideo::class, $block);
-        $this->assertSame(InputRichBlock::TYPE_VIDEO, $block->type);
-        $this->assertNotNull($block->video);
-        $this->assertSame('video_file_id', $block->video->media);
-        $this->assertNotNull($block->caption);
-        $this->assertSame('Video caption', $block->caption->text);
-    }
+        expect($block)->toBeInstanceOf(InputRichBlockVideo::class)
+            ->and($block->type)->toBe(InputRichBlock::TYPE_VIDEO)
+            ->and($block->video)->not->toBeNull()
+            ->and($block->video->media)->toBe('video_file_id')
+            ->and($block->caption)->not->toBeNull()
+            ->and($block->caption->text)->toBe('Video caption');
+    });
 
-    public function testAudio(): void
-    {
+    test('audio', function () {
         $block = Block::audio('audio_file_id', 'Song title', 'Artist');
 
-        $this->assertInstanceOf(InputRichBlockAudio::class, $block);
-        $this->assertSame(InputRichBlock::TYPE_AUDIO, $block->type);
-        $this->assertNotNull($block->audio);
-        $this->assertSame('audio_file_id', $block->audio->media);
-        $this->assertNotNull($block->caption);
-        $this->assertSame('Song title', $block->caption->text);
-        $this->assertSame('Artist', $block->caption->credit);
-    }
+        expect($block)->toBeInstanceOf(InputRichBlockAudio::class)
+            ->and($block->type)->toBe(InputRichBlock::TYPE_AUDIO)
+            ->and($block->audio)->not->toBeNull()
+            ->and($block->audio->media)->toBe('audio_file_id')
+            ->and($block->caption)->not->toBeNull()
+            ->and($block->caption->text)->toBe('Song title')
+            ->and($block->caption->credit)->toBe('Artist');
+    });
 
-    public function testAnimation(): void
-    {
+    test('animation', function () {
         $block = Block::animation('gif_file_id', 'GIF caption');
 
-        $this->assertInstanceOf(InputRichBlockAnimation::class, $block);
-        $this->assertSame(InputRichBlock::TYPE_ANIMATION, $block->type);
-        $this->assertNotNull($block->animation);
-        $this->assertSame('gif_file_id', $block->animation->media);
-        $this->assertNotNull($block->caption);
-        $this->assertSame('GIF caption', $block->caption->text);
-    }
+        expect($block)->toBeInstanceOf(InputRichBlockAnimation::class)
+            ->and($block->type)->toBe(InputRichBlock::TYPE_ANIMATION)
+            ->and($block->animation)->not->toBeNull()
+            ->and($block->animation->media)->toBe('gif_file_id')
+            ->and($block->caption)->not->toBeNull()
+            ->and($block->caption->text)->toBe('GIF caption');
+    });
 
-    public function testVoiceNote(): void
-    {
+    test('voice note', function () {
         $block = Block::voiceNote('voice_file_id', 'Voice caption', 'Speaker');
 
-        $this->assertInstanceOf(InputRichBlockVoiceNote::class, $block);
-        $this->assertSame(InputRichBlock::TYPE_VOICE_NOTE, $block->type);
-        $this->assertNotNull($block->voice_note);
-        $this->assertSame('voice_file_id', $block->voice_note->media);
-        $this->assertNotNull($block->caption);
-        $this->assertSame('Voice caption', $block->caption->text);
-        $this->assertSame('Speaker', $block->caption->credit);
-    }
+        expect($block)->toBeInstanceOf(InputRichBlockVoiceNote::class)
+            ->and($block->type)->toBe(InputRichBlock::TYPE_VOICE_NOTE)
+            ->and($block->voice_note)->not->toBeNull()
+            ->and($block->voice_note->media)->toBe('voice_file_id')
+            ->and($block->caption)->not->toBeNull()
+            ->and($block->caption->text)->toBe('Voice caption')
+            ->and($block->caption->credit)->toBe('Speaker');
+    });
 
-    public function testList(): void
-    {
+    test('list', function () {
         $block = Block::list([
             Block::paragraph('Item 1'),
             Block::paragraph('Item 2'),
         ]);
 
-        $this->assertInstanceOf(InputRichBlockList::class, $block);
-        $this->assertSame(InputRichBlock::TYPE_LIST, $block->type);
-        $this->assertIsArray($block->items);
-        $this->assertCount(2, $block->items);
-    }
+        expect($block)->toBeInstanceOf(InputRichBlockList::class)
+            ->and($block->type)->toBe(InputRichBlock::TYPE_LIST)
+            ->and($block->items)->toBeArray()
+            ->and($block->items)->toHaveCount(2);
+    });
 
-    public function testDetails(): void
-    {
+    test('details', function () {
         $block = Block::details('Click to expand', [Block::paragraph('Hidden content')], true);
 
-        $this->assertInstanceOf(InputRichBlockDetails::class, $block);
-        $this->assertSame(InputRichBlock::TYPE_DETAILS, $block->type);
-        $this->assertSame('Click to expand', $block->summary);
-        $this->assertTrue($block->is_open);
-    }
+        expect($block)->toBeInstanceOf(InputRichBlockDetails::class)
+            ->and($block->type)->toBe(InputRichBlock::TYPE_DETAILS)
+            ->and($block->summary)->toBe('Click to expand')
+            ->and($block->is_open)->toBeTrue();
+    });
 
-    public function testDetailsDefaultClosed(): void
-    {
+    test('details default closed', function () {
         $block = Block::details('Summary', []);
 
-        $this->assertFalse($block->is_open);
-    }
+        expect($block->is_open)->toBeFalse();
+    });
 
-    public function testCollage(): void
-    {
+    test('collage', function () {
         $block = Block::collage(
             [Block::photo('img1'), Block::photo('img2')],
             'Collage caption',
             'Credit'
         );
 
-        $this->assertInstanceOf(InputRichBlockCollage::class, $block);
-        $this->assertSame(InputRichBlock::TYPE_COLLAGE, $block->type);
-        $this->assertNotNull($block->caption);
-        $this->assertSame('Collage caption', $block->caption->text);
-    }
+        expect($block)->toBeInstanceOf(InputRichBlockCollage::class)
+            ->and($block->type)->toBe(InputRichBlock::TYPE_COLLAGE)
+            ->and($block->caption)->not->toBeNull()
+            ->and($block->caption->text)->toBe('Collage caption');
+    });
 
-    public function testSlideshow(): void
-    {
+    test('slideshow', function () {
         $block = Block::slideshow(
             [Block::photo('slide1'), Block::photo('slide2')],
             'Slideshow caption'
         );
 
-        $this->assertInstanceOf(InputRichBlockSlideshow::class, $block);
-        $this->assertSame(InputRichBlock::TYPE_SLIDESHOW, $block->type);
-        $this->assertNotNull($block->caption);
-        $this->assertSame('Slideshow caption', $block->caption->text);
-    }
+        expect($block)->toBeInstanceOf(InputRichBlockSlideshow::class)
+            ->and($block->type)->toBe(InputRichBlock::TYPE_SLIDESHOW)
+            ->and($block->caption)->not->toBeNull()
+            ->and($block->caption->text)->toBe('Slideshow caption');
+    });
 
-    public function testMap(): void
-    {
+    test('map', function () {
         $block = Block::map(
             ['latitude' => 40.71, 'longitude' => -74.00],
             15,
@@ -267,118 +240,114 @@ class BlockTest extends TestCase
             'Map caption'
         );
 
-        $this->assertInstanceOf(InputRichBlockMap::class, $block);
-        $this->assertSame(InputRichBlock::TYPE_MAP, $block->type);
-        $this->assertSame(400, $block->width);
-        $this->assertSame(300, $block->height);
-    }
+        expect($block)->toBeInstanceOf(InputRichBlockMap::class)
+            ->and($block->type)->toBe(InputRichBlock::TYPE_MAP)
+            ->and($block->width)->toBe(400)
+            ->and($block->height)->toBe(300);
+    });
 
-    public function testMath(): void
-    {
+    test('math', function () {
         $block = Block::math('E = mc^2');
 
-        $this->assertInstanceOf(InputRichBlockMathematicalExpression::class, $block);
-        $this->assertSame(InputRichBlock::TYPE_MATHEMATICAL_EXPRESSION, $block->type);
-        $this->assertSame('E = mc^2', $block->expression);
-    }
+        expect($block)->toBeInstanceOf(InputRichBlockMathematicalExpression::class)
+            ->and($block->type)->toBe(InputRichBlock::TYPE_MATHEMATICAL_EXPRESSION)
+            ->and($block->expression)->toBe('E = mc^2');
+    });
 
-    public function testAnchor(): void
-    {
+    test('anchor', function () {
         $block = Block::anchor('section1');
 
-        $this->assertInstanceOf(InputRichBlockAnchor::class, $block);
-        $this->assertSame(InputRichBlock::TYPE_ANCHOR, $block->type);
-        $this->assertSame('section1', $block->name);
-    }
+        expect($block)->toBeInstanceOf(InputRichBlockAnchor::class)
+            ->and($block->type)->toBe(InputRichBlock::TYPE_ANCHOR)
+            ->and($block->name)->toBe('section1');
+    });
 
-    public function testTableReturnsTableBuilder(): void
-    {
+    test('table returns table builder', function () {
         $table = Block::table();
-        $this->assertInstanceOf(\Mk4U\TGram\Core\Factories\Rich\Table::class, $table);
-    }
 
-    public function testMediaBlocksWithoutCaptionOrCredit(): void
-    {
+        expect($table)->toBeInstanceOf(\Mk4U\TGram\Core\Factories\Rich\Table::class);
+    });
+
+    test('media blocks without caption or credit', function () {
         $photo = Block::photo('id');
-        $this->assertNull($photo->caption);
+
+        expect($photo->caption)->toBeNull();
 
         $video = Block::video('id');
-        $this->assertNull($video->caption);
+
+        expect($video->caption)->toBeNull();
 
         $audio = Block::audio('id');
-        $this->assertNull($audio->caption);
+
+        expect($audio->caption)->toBeNull();
 
         $animation = Block::animation('id');
-        $this->assertNull($animation->caption);
+
+        expect($animation->caption)->toBeNull();
 
         $voice = Block::voiceNote('id');
-        $this->assertNull($voice->caption);
-    }
 
-    public function testMediaBlocksWithCaptionOnly(): void
-    {
+        expect($voice->caption)->toBeNull();
+    });
+
+    test('media blocks with caption only', function () {
         $photo = Block::photo('id', 'Caption only');
-        $this->assertSame('Caption only', $photo->caption->text);
-        $this->assertNull($photo->caption->credit);
-    }
 
-    public function testButtons(): void
-    {
+        expect($photo->caption->text)->toBe('Caption only')
+            ->and($photo->caption->credit)->toBeNull();
+    });
+
+    test('buttons', function () {
         $buttons = [
             Button::make('Visit')->url('https://example.com')->build(),
             Button::make('Action')->callback('do_it')->build(),
         ];
         $block = Block::buttons($buttons, 'left');
 
-        $this->assertInstanceOf(InputRichBlockButtons::class, $block);
-        $this->assertSame(InputRichBlock::TYPE_BUTTONS, $block->type);
-        $this->assertCount(2, $block->buttons);
-        $this->assertSame('left', $block->align);
-    }
+        expect($block)->toBeInstanceOf(InputRichBlockButtons::class)
+            ->and($block->type)->toBe(InputRichBlock::TYPE_BUTTONS)
+            ->and($block->buttons)->toHaveCount(2)
+            ->and($block->align)->toBe('left');
+    });
 
-    public function testButtonsDefaultAlign(): void
-    {
+    test('buttons default align', function () {
         $block = Block::buttons([]);
 
-        $this->assertSame('center', $block->align);
-    }
+        expect($block->align)->toBe('center');
+    });
 
-    public function testDocument(): void
-    {
+    test('document', function () {
         $block = Block::document('file_id_abc', 'Doc caption', 'Doc credit');
 
-        $this->assertInstanceOf(InputRichBlockDocument::class, $block);
-        $this->assertSame(InputRichBlock::TYPE_DOCUMENT, $block->type);
-        $this->assertNotNull($block->document);
-        $this->assertSame('file_id_abc', $block->document->media);
-        $this->assertNotNull($block->caption);
-        $this->assertSame('Doc caption', $block->caption->text);
-        $this->assertSame('Doc credit', $block->caption->credit);
-    }
+        expect($block)->toBeInstanceOf(InputRichBlockDocument::class)
+            ->and($block->type)->toBe(InputRichBlock::TYPE_DOCUMENT)
+            ->and($block->document)->not->toBeNull()
+            ->and($block->document->media)->toBe('file_id_abc')
+            ->and($block->caption)->not->toBeNull()
+            ->and($block->caption->text)->toBe('Doc caption')
+            ->and($block->caption->credit)->toBe('Doc credit');
+    });
 
-    public function testDocumentWithoutCaption(): void
-    {
+    test('document without caption', function () {
         $block = Block::document('file_id_xyz');
 
-        $this->assertNull($block->caption);
-        $this->assertSame('file_id_xyz', $block->document->media);
-    }
+        expect($block->caption)->toBeNull()
+            ->and($block->document->media)->toBe('file_id_xyz');
+    });
 
-    public function testExpandableBlockQuotation(): void
-    {
+    test('expandable block quotation', function () {
         $block = Block::expandableBlockQuotation('Expandable text', 'Author');
 
-        $this->assertInstanceOf(InputRichBlockExpandableBlockQuotation::class, $block);
-        $this->assertSame(InputRichBlock::TYPE_EXPANDABLE_BLOCK_QUOTATION, $block->type);
-        $this->assertSame('Expandable text', $block->text);
-        $this->assertSame('Author', $block->credit);
-    }
+        expect($block)->toBeInstanceOf(InputRichBlockExpandableBlockQuotation::class)
+            ->and($block->type)->toBe(InputRichBlock::TYPE_EXPANDABLE_BLOCK_QUOTATION)
+            ->and($block->text)->toBe('Expandable text')
+            ->and($block->credit)->toBe('Author');
+    });
 
-    public function testExpandableBlockQuotationWithoutCredit(): void
-    {
+    test('expandable block quotation without credit', function () {
         $block = Block::expandableBlockQuotation('Hidden content');
 
-        $this->assertSame('Hidden content', $block->text);
-        $this->assertNull($block->credit);
-    }
-}
+        expect($block->text)->toBe('Hidden content')
+            ->and($block->credit)->toBeNull();
+    });
+});

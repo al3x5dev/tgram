@@ -1,27 +1,21 @@
 <?php
 
-namespace Tests\Unit\Core\Entities;
-
 use Mk4U\TGram\Core\Entities\User;
-use PHPUnit\Framework\TestCase;
 
-class UserTest extends TestCase
-{
-    public function testBasicProperties(): void
-    {
+describe('User', function () {
+    test('basic properties', function () {
         $user = new User([
             'id' => 123456,
             'is_bot' => false,
             'first_name' => 'Alice',
         ]);
 
-        $this->assertSame(123456, $user->id);
-        $this->assertFalse($user->is_bot);
-        $this->assertSame('Alice', $user->first_name);
-    }
+        expect($user->id)->toBe(123456)
+            ->and($user->is_bot)->toBeFalse()
+            ->and($user->first_name)->toBe('Alice');
+    });
 
-    public function testOptionalStringProperties(): void
-    {
+    test('optional string properties', function () {
         $user = new User([
             'id' => 1,
             'first_name' => 'Bob',
@@ -30,13 +24,12 @@ class UserTest extends TestCase
             'language_code' => 'en',
         ]);
 
-        $this->assertSame('Smith', $user->last_name);
-        $this->assertSame('bobsmith', $user->username);
-        $this->assertSame('en', $user->language_code);
-    }
+        expect($user->last_name)->toBe('Smith')
+            ->and($user->username)->toBe('bobsmith')
+            ->and($user->language_code)->toBe('en');
+    });
 
-    public function testBooleanProperties(): void
-    {
+    test('boolean properties', function () {
         $user = new User([
             'id' => 1,
             'first_name' => 'Premium',
@@ -50,28 +43,26 @@ class UserTest extends TestCase
             'has_main_web_app' => false,
         ]);
 
-        $this->assertTrue($user->is_premium);
-        $this->assertTrue($user->added_to_attachment_menu);
-        $this->assertTrue($user->can_join_groups);
-        $this->assertFalse($user->can_read_all_group_messages);
-        $this->assertTrue($user->supports_guest_queries);
-        $this->assertTrue($user->supports_inline_queries);
-        $this->assertFalse($user->can_connect_to_business);
-        $this->assertFalse($user->has_main_web_app);
-    }
+        expect($user->is_premium)->toBeTrue()
+            ->and($user->added_to_attachment_menu)->toBeTrue()
+            ->and($user->can_join_groups)->toBeTrue()
+            ->and($user->can_read_all_group_messages)->toBeFalse()
+            ->and($user->supports_guest_queries)->toBeTrue()
+            ->and($user->supports_inline_queries)->toBeTrue()
+            ->and($user->can_connect_to_business)->toBeFalse()
+            ->and($user->has_main_web_app)->toBeFalse();
+    });
 
-    public function testMissingOptionalPropertiesAreNull(): void
-    {
+    test('missing optional properties are null', function () {
         $user = new User(['id' => 1, 'first_name' => 'Minimal']);
 
-        $this->assertNull($user->last_name);
-        $this->assertNull($user->username);
-        $this->assertNull($user->language_code);
-        $this->assertNull($user->is_premium);
-    }
+        expect($user->last_name)->toBeNull()
+            ->and($user->username)->toBeNull()
+            ->and($user->language_code)->toBeNull()
+            ->and($user->is_premium)->toBeNull();
+    });
 
-    public function testJsonSerialize(): void
-    {
+    test('json serialize', function () {
         $user = new User([
             'id' => 42,
             'is_bot' => false,
@@ -79,21 +70,20 @@ class UserTest extends TestCase
         ]);
 
         $data = json_decode(json_encode($user), true);
-        $this->assertSame(42, $data['id']);
-        $this->assertSame('Test', $data['first_name']);
-    }
 
-    public function testHasProperty(): void
-    {
+        expect($data['id'])->toBe(42)
+            ->and($data['first_name'])->toBe('Test');
+    });
+
+    test('has property', function () {
         $user = new User(['id' => 1, 'first_name' => 'X']);
 
-        $this->assertTrue($user->hasProperty('id'));
-        $this->assertTrue($user->hasProperty('first_name'));
-        $this->assertFalse($user->hasProperty('nonexistent'));
-    }
+        expect($user->hasProperty('id'))->toBeTrue()
+            ->and($user->hasProperty('first_name'))->toBeTrue()
+            ->and($user->hasProperty('nonexistent'))->toBeFalse();
+    });
 
-    public function testBotUser(): void
-    {
+    test('bot user', function () {
         $user = new User([
             'id' => 999,
             'is_bot' => true,
@@ -102,14 +92,13 @@ class UserTest extends TestCase
             'can_read_all_group_messages' => true,
         ]);
 
-        $this->assertTrue($user->is_bot);
-        $this->assertSame('MyBot', $user->first_name);
-        $this->assertFalse($user->can_join_groups);
-        $this->assertTrue($user->can_read_all_group_messages);
-    }
+        expect($user->is_bot)->toBeTrue()
+            ->and($user->first_name)->toBe('MyBot')
+            ->and($user->can_join_groups)->toBeFalse()
+            ->and($user->can_read_all_group_messages)->toBeTrue();
+    });
 
-    public function testAdditionalBooleanProperties(): void
-    {
+    test('additional boolean properties', function () {
         $user = new User([
             'id' => 1,
             'first_name' => 'Test',
@@ -119,9 +108,9 @@ class UserTest extends TestCase
             'supports_join_request_queries' => true,
         ]);
 
-        $this->assertTrue($user->has_topics_enabled);
-        $this->assertTrue($user->allows_users_to_create_topics);
-        $this->assertFalse($user->can_manage_bots);
-        $this->assertTrue($user->supports_join_request_queries);
-    }
-}
+        expect($user->has_topics_enabled)->toBeTrue()
+            ->and($user->allows_users_to_create_topics)->toBeTrue()
+            ->and($user->can_manage_bots)->toBeFalse()
+            ->and($user->supports_join_request_queries)->toBeTrue();
+    });
+});

@@ -1,75 +1,64 @@
 <?php
 
-namespace Tests\Unit\Factories;
-
 use Mk4U\TGram\Core\Entities\InlineKeyboardButton;
 use Mk4U\TGram\Core\Factories\Keyboard\InlineButton;
-use PHPUnit\Framework\TestCase;
 
-class InlineButtonTest extends TestCase
-{
-    public function testMakeCreatesInstance(): void
-    {
+describe('InlineButton', function () {
+    test('make creates instance', function () {
         $button = InlineButton::make('Click me');
 
-        $this->assertInstanceOf(InlineButton::class, $button);
-    }
+        expect($button)->toBeInstanceOf(InlineButton::class);
+    });
 
-    public function testBuildWithUrl(): void
-    {
+    test('build with URL', function () {
         $button = InlineButton::make('Visit')
             ->url('https://example.com')
             ->build();
 
-        $this->assertInstanceOf(InlineKeyboardButton::class, $button);
-        $this->assertSame('Visit', $button->text);
-        $this->assertSame('https://example.com', $button->url);
-    }
+        expect($button)->toBeInstanceOf(InlineKeyboardButton::class)
+            ->and($button->text)->toBe('Visit')
+            ->and($button->url)->toBe('https://example.com');
+    });
 
-    public function testBuildWithCallback(): void
-    {
+    test('build with callback', function () {
         $button = InlineButton::make('Confirm')
             ->callback('confirm_action')
             ->build();
 
-        $this->assertSame('Confirm', $button->text);
-        $this->assertSame('confirm_action', $button->callback_data);
-    }
+        expect($button->text)->toBe('Confirm')
+            ->and($button->callback_data)->toBe('confirm_action');
+    });
 
-    public function testBuildWithPay(): void
-    {
+    test('build with pay', function () {
         $button = InlineButton::make('Pay')
             ->pay()
             ->build();
 
-        $this->assertTrue($button->pay);
-    }
+        expect($button->pay)->toBeTrue();
+    });
 
-    public function testDisabled(): void
-    {
+    test('disabled', function () {
         $button = InlineButton::make('Disabled')
             ->disabled()
             ->build();
 
-        $this->assertInstanceOf(\Mk4U\TGram\Core\Entities\DisabledButton::class, $button->disabled);
-    }
+        expect($button->disabled)->toBeInstanceOf(\Mk4U\TGram\Core\Entities\DisabledButton::class);
+    });
 
-    public function testBuildMinimal(): void
-    {
+    test('build minimal', function () {
         $button = InlineButton::make('Simple')
             ->build();
 
-        $this->assertSame('Simple', $button->text);
-        $this->assertNull($button->url ?? null);
-        $this->assertNull($button->callback_data ?? null);
-    }
+        expect($button->text)->toBe('Simple')
+            ->and($button->url ?? null)->toBeNull()
+            ->and($button->callback_data ?? null)->toBeNull();
+    });
 
-    public function testFluentInterface(): void
-    {
+    test('fluent interface', function () {
         $button = InlineButton::make('Test');
 
         $result = $button->url('https://test.com');
 
-        $this->assertSame($button, $result);
-    }
-}
+        expect($result)->toBe($button);
+    });
+});
